@@ -5,11 +5,13 @@ import dev.spake404.epm.animation.WomAnimationRefs;
 import dev.spake404.epm.compat.WomCompatBridge;
 import dev.spake404.epm.config.EPMConfig;
 import dev.spake404.epm.EPM;
+import dev.spake404.epm.parcool.ParCoolVaultState;
 import java.util.WeakHashMap;
 
 import com.alrex.parcool.common.capability.Parkourability;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -39,6 +41,10 @@ public final class WomOriginalSpiderWallRunDirectionFix {
 			clearPlayer(player);
 			return false;
 		}
+		if (ParCoolVaultState.isActiveOrAnimating(player, playerPatch)) {
+			releaseForParCoolVault(player, playerPatch);
+			return true;
+		}
 
 		int wallRunning = wallRunningState(container);
 		if (isParCoolWallJumpActive(player, playerPatch)) {
@@ -52,12 +58,16 @@ public final class WomOriginalSpiderWallRunDirectionFix {
 
 		Input input = event.getMovementInput();
 		int sideInput = sideInput(input);
-		if (sideInput == 0) {
-			sideInput = wallRunning;
-		}
 		if (!isSideWallRunState(sideInput)) {
-			if (!isSideWallRunState(wallRunning)) {
-				clearPlayer(player);
+			Direction activeWall = ACTIVE_SIDE_WALLS.get(player);
+			clearPlayer(player);
+			if (isSideWallRunState(wallRunning) || activeWall != null) {
+				WomOriginalSpiderWallRunDiagnostics.logSideWallStateRelease(
+						container,
+						event,
+						"head",
+						input != null && input.up ? "side_to_vertical_input" : "side_input_released",
+						activeWall);
 			}
 			return false;
 		}
@@ -77,6 +87,10 @@ public final class WomOriginalSpiderWallRunDirectionFix {
 			clearPlayer(player);
 			return;
 		}
+		if (ParCoolVaultState.isActiveOrAnimating(player, playerPatch)) {
+			releaseForParCoolVault(player, playerPatch);
+			return;
+		}
 
 		int wallRunning = wallRunningState(container);
 		if (isParCoolWallJumpActive(player, playerPatch)) {
@@ -88,14 +102,31 @@ public final class WomOriginalSpiderWallRunDirectionFix {
 			return;
 		}
 		if (!isSideWallRunState(wallRunning)) {
+			Direction activeWall = ACTIVE_SIDE_WALLS.get(player);
 			clearPlayer(player);
+			if (activeWall != null) {
+				WomOriginalSpiderWallRunDiagnostics.logSideWallStateRelease(
+						container,
+						event,
+						"tail",
+						wallGlideState(container) ? "final_wall_glide_state" : "final_non_side_wallrun_state",
+						activeWall);
+			}
 			return;
 		}
 
 		Input input = event.getMovementInput();
 		int sideInput = sideInput(input);
-		if (sideInput == 0) {
-			sideInput = wallRunning;
+		if (!isSideWallRunState(sideInput)) {
+			Direction activeWall = ACTIVE_SIDE_WALLS.get(player);
+			clearPlayer(player);
+			WomOriginalSpiderWallRunDiagnostics.logSideWallStateRelease(
+					container,
+					event,
+					"tail",
+					input != null && input.up ? "side_to_vertical_input" : "side_input_released",
+					activeWall);
+			return;
 		}
 		updateWallProbeState(player, playerPatch, sideInput, "tail");
 	}
@@ -110,17 +141,12 @@ public final class WomOriginalSpiderWallRunDirectionFix {
 			clearPlayer(player);
 			return player.yHeadRot;
 		}
-
-		Direction activeWall = ACTIVE_SIDE_WALLS.get(player);
-		if (activeWall == null) {
-			return player.yHeadRot;
-		}
-		if (!WomSpiderWallContactResolver.hasAdjacentWallDirection(player, activeWall)) {
-			ACTIVE_SIDE_WALLS.remove(player);
+		if (ParCoolVaultState.isActiveOrAnimating(player, playerPatch)) {
+			clearPlayer(player);
 			return player.yHeadRot;
 		}
 
-		return WomSpiderWallContactResolver.wallFacingYaw(player, activeWall);
+		return activeSideWallYaw(player, player.yHeadRot, "wall_probe");
 	}
 
 	public static float wallRunMovementYaw(Player player, float partialTick, float fallbackYaw) {
@@ -133,18 +159,14 @@ public final class WomOriginalSpiderWallRunDirectionFix {
 			clearPlayer(player);
 			return fallbackYaw;
 		}
-
-		Direction activeWall = ACTIVE_SIDE_WALLS.get(player);
-		if (activeWall == null) {
-			return fallbackYaw;
-		}
-		if (!WomSpiderWallContactResolver.hasAdjacentWallDirection(player, activeWall)) {
-			ACTIVE_SIDE_WALLS.remove(player);
+		if (ParCoolVaultState.isActiveOrAnimating(player, playerPatch)) {
+			clearPlayer(player);
 			return fallbackYaw;
 		}
 
-		return WomSpiderWallContactResolver.wallFacingYaw(player, activeWall);
+		return activeSideWallYaw(player, fallbackYaw, "wall_run_movement");
 	}
+
 	public static Direction activeWallDirection(Player player) {
 		return player == null ? null : ACTIVE_SIDE_WALLS.get(player);
 	}
@@ -166,6 +188,14 @@ public final class WomOriginalSpiderWallRunDirectionFix {
 		return true;
 	}
 	public static void releaseSideWallForParCoolWallJump(Player player, PlayerPatch<?> playerPatch) {
+		clearPlayer(player);
+		WomCompatBridge.instance().clearSpiderWallRunState(playerPatch);
+		if (playerPatch instanceof LocalPlayerPatch localPlayerPatch) {
+			stopWallRunAnimationsOnly(localPlayerPatch);
+		}
+	}
+
+	public static void releaseForParCoolVault(Player player, PlayerPatch<?> playerPatch) {
 		clearPlayer(player);
 		WomCompatBridge.instance().clearSpiderWallRunState(playerPatch);
 		if (playerPatch instanceof LocalPlayerPatch localPlayerPatch) {
@@ -196,6 +226,47 @@ public final class WomOriginalSpiderWallRunDirectionFix {
 			ACTIVE_SIDE_WALLS.put(player, detectedWall);
 		}
 		return detectedWall;
+	}
+
+	private static float activeSideWallYaw(Player player, float actualYaw, String source) {
+		Direction activeWall = ACTIVE_SIDE_WALLS.get(player);
+		if (activeWall == null) {
+			return actualYaw;
+		}
+
+		Input input = player instanceof LocalPlayer localPlayer ? localPlayer.input : null;
+		if (!isSideWallRunState(sideInput(input))) {
+			ACTIVE_SIDE_WALLS.remove(player);
+			WomOriginalSpiderWallRunDiagnostics.logYawDecision(
+					player,
+					source,
+					"no_current_side_input",
+					activeWall,
+					actualYaw,
+					actualYaw);
+			return actualYaw;
+		}
+		if (!WomSpiderWallContactResolver.hasAdjacentWallDirection(player, activeWall)) {
+			ACTIVE_SIDE_WALLS.remove(player);
+			WomOriginalSpiderWallRunDiagnostics.logYawDecision(
+					player,
+					source,
+					"active_side_wall_contact_lost",
+					activeWall,
+					actualYaw,
+					actualYaw);
+			return actualYaw;
+		}
+
+		float wallYaw = WomSpiderWallContactResolver.wallFacingYaw(player, activeWall);
+		WomOriginalSpiderWallRunDiagnostics.logYawDecision(
+				player,
+				source,
+				"active_side_wall",
+				activeWall,
+				actualYaw,
+				wallYaw);
+		return wallYaw;
 	}
 
 	private static void transferToCornerWall(Player player, PlayerPatch<?> playerPatch, Direction fromWall, Direction toWall, String phase) {
@@ -335,6 +406,15 @@ public final class WomOriginalSpiderWallRunDirectionFix {
 			return value instanceof Integer wallRunning ? wallRunning.intValue() : 0;
 		} catch (RuntimeException | LinkageError ignored) {
 			return 0;
+		}
+	}
+
+	private static boolean wallGlideState(SkillContainer container) {
+		try {
+			Object value = container.getDataManager().getDataValue(WOMSkillDataKeys.WALL_GLIDE.get());
+			return value instanceof Boolean wallGlide && wallGlide.booleanValue();
+		} catch (RuntimeException | LinkageError ignored) {
+			return false;
 		}
 	}
 }

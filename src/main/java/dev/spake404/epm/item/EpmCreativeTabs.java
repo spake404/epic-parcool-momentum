@@ -24,7 +24,6 @@ public final class EpmCreativeTabs {
 			() -> CreativeModeTab.builder()
 					.title(Component.translatable("itemGroup.epic_parcool_momentum.main"))
 					.icon(EpmCreativeTabs::createIcon)
-					.withTabsAfter(EpicFightCreativeTabs.ITEMS.getId())
 					.displayItems((parameters, output) -> SandevistanSkillRegistry.addAllSkillBooks(output::accept))
 					.build());
 

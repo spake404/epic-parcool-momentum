@@ -15,6 +15,29 @@
   "epic_parcool_momentum.configuration.naturalSprinterStepDodgeFirstTapMaxTicks": "Step/Dodge 首次点按上限",
   "epic_parcool_momentum.configuration.fastRunStartStepAnimation": "启用 FastRun 起手跨步动画",
   "epic_parcool_momentum.configuration.autoFastRunDash": "自动触发疾跑冲刺",
+  "epic_parcool_momentum.configuration.fastRunCameraEffectEnabled": "FastRun 镜头速度特效",
+  "epic_parcool_momentum.configuration.fastRunCameraDetails.expand.tooltip": "展开 FastRun 镜头速度特效的详细设置。总开关和当前参数值不会受到影响。",
+  "epic_parcool_momentum.configuration.fastRunCameraDetails.collapse.tooltip": "收起 FastRun 镜头速度特效的详细设置，以减少配置界面占用空间。",
+  "epic_parcool_momentum.configuration.fastRunCameraFovBoostDegrees": "FastRun 额外 FOV（度）",
+  "epic_parcool_momentum.configuration.fastRunCameraRadialStretchStrength": "FastRun 中心向外径向拉伸",
+  "epic_parcool_momentum.configuration.fastRunSpeedLinesEnabled": "FastRun 程序化速度线",
+  "epic_parcool_momentum.configuration.fastRunSpeedLineIntensity": "FastRun 速度线透明度",
+  "epic_parcool_momentum.configuration.fastRunSpeedLineDensity": "FastRun 速度线密度",
+  "epic_parcool_momentum.configuration.fastRunSpeedLineSpeed": "FastRun 速度线移动速度",
+  "epic_parcool_momentum.configuration.fastRunSpeedLineLength": "FastRun 速度线长度",
+  "epic_parcool_momentum.configuration.fastRunSpeedLineCenterClearRadius": "FastRun 速度线中心留空范围",
+  "epic_parcool_momentum.configuration.fastRunSpeedLineOuterFadeStart": "FastRun 速度线外圈淡出位置",
+  "epic_parcool_momentum.configuration.fastRunDynamicEffectFullSpeedMultiplier": "FastRun 动态特效满强度速度倍率",
+  "epic_parcool_momentum.configuration.fastRunDynamicBlurStrengthMultiplier": "FastRun 动态模糊强度倍率",
+  "epic_parcool_momentum.configuration.fastRunDynamicBlurInwardShift": "FastRun 动态模糊向中心扩张量",
+  "epic_parcool_momentum.configuration.fastRunDynamicSpeedLineSpeedMultiplier": "FastRun 动态速度线加速倍率",
+  "epic_parcool_momentum.configuration.fastRunCameraBlurStrength": "FastRun 边缘动态模糊强度",
+  "epic_parcool_momentum.configuration.fastRunCameraBlurSamples": "FastRun 边缘模糊采样数",
+  "epic_parcool_momentum.configuration.fastRunCameraEdgeStart": "FastRun 边缘特效起始位置",
+  "epic_parcool_momentum.configuration.fastRunCameraEdgeFull": "FastRun 边缘特效完整位置",
+  "epic_parcool_momentum.configuration.fastRunCameraWarpStrength": "FastRun 持续边缘拉伸强度",
+  "epic_parcool_momentum.configuration.fastRunCameraFadeInTicks": "FastRun 镜头特效淡入 Tick",
+  "epic_parcool_momentum.configuration.fastRunCameraFadeOutTicks": "FastRun 镜头特效淡出 Tick",
   "epic_parcool_momentum.configuration.movementAnimationSpeedCapMultiplier": "移动动画达到上限的速度比例",
   "epic_parcool_momentum.configuration.movementAnimationMaxPlaySpeed": "移动动画最大播放倍率",
   "epic_parcool_momentum.configuration.taczBarehandSprintTypes": "TaCZ 使用空手疾跑的枪种",
@@ -113,6 +136,8 @@
   ,"skill.epic_parcool_momentum.sandevistan.reaction_book.stamina": "根据耐力值上限：%s"
   ,"skill.epic_parcool_momentum.sandevistan.reaction_book.duration": "增加持续时间：+%s 秒"
   ,"epic_parcool_momentum.configuration.sandevistanEnabled": "\u542f\u7528\u65af\u5b89\u5a01\u65af\u5766"
+  ,"epic_parcool_momentum.configuration.sandevistanAfterimageDetails.expand.tooltip": "展开斯安威斯坦残影的详细设置，包括本地与远程残影数量、持续时间、生成距离以及原地动作残影参数。"
+  ,"epic_parcool_momentum.configuration.sandevistanAfterimageDetails.collapse.tooltip": "收起斯安威斯坦残影的详细设置，不会改变总开关或当前参数值。"
   ,"epic_parcool_momentum.configuration.sandevistanAfterimageMaxCount": "\u65af\u5b89\u5a01\u65af\u5766\u672c\u5730\u6b8b\u5f71\u4e0a\u9650"
   ,"epic_parcool_momentum.configuration.sandevistanRemoteAfterimageMaxCount": "\u65af\u5b89\u5a01\u65af\u5766\u8fdc\u7a0b\u6b8b\u5f71\u4e0a\u9650"
   ,"epic_parcool_momentum.configuration.sandevistanAfterimageLifetimeTicks": "\u65af\u5b89\u5a01\u65af\u5766\u6b8b\u5f71\u6301\u7eed Tick"
@@ -128,11 +153,17 @@
   ,"epic_parcool_momentum.configuration.sandevistanAfterimageMiddleColor": "\u65af\u5b89\u5a01\u65af\u5766\u4e2d\u6bb5\u6b8b\u5f71\u989c\u8272"
   ,"epic_parcool_momentum.configuration.sandevistanAfterimageEndColor": "\u65af\u5b89\u5a01\u65af\u5766\u6d88\u9000\u6b8b\u5f71\u989c\u8272"
   ,"epic_parcool_momentum.configuration.sandevistanFilterEnabled": "\u542f\u7528\u65af\u5b89\u5a01\u65af\u5766\u7eff\u8272\u6ee4\u955c"
+  ,"epic_parcool_momentum.configuration.sandevistanFilterDetails.expand.tooltip": "展开斯安威斯坦绿色滤镜的详细设置，包括滤镜强度和淡入淡出时间。"
+  ,"epic_parcool_momentum.configuration.sandevistanFilterDetails.collapse.tooltip": "收起斯安威斯坦绿色滤镜的详细设置，不会改变滤镜开关或当前参数值。"
   ,"epic_parcool_momentum.configuration.sandevistanFilterIntensity": "\u65af\u5b89\u5a01\u65af\u5766\u7eff\u8272\u6ee4\u955c\u5f3a\u5ea6"
   ,"epic_parcool_momentum.configuration.sandevistanFilterFadeInTicks": "\u65af\u5b89\u5a01\u65af\u5766\u6ee4\u955c\u6de1\u5165 Tick"
   ,"epic_parcool_momentum.configuration.sandevistanFilterFadeOutTicks": "\u65af\u5b89\u5a01\u65af\u5766\u6ee4\u955c\u6de1\u51fa Tick"
   ,"epic_parcool_momentum.configuration.sandevistanFilterColor": "\u65af\u5b89\u5a01\u65af\u5766\u6ee4\u955c\u989c\u8272"
   ,"epic_parcool_momentum.configuration.sandevistanEdgeBlurEnabled": "启用斯安威斯坦边缘模糊"
+  ,"epic_parcool_momentum.configuration.sandevistanEdgeBlurDetails.expand.tooltip": "展开斯安威斯坦边缘模糊的详细设置，包括总体强度、拖影长度、采样数和模糊区域位置。"
+  ,"epic_parcool_momentum.configuration.sandevistanEdgeBlurDetails.collapse.tooltip": "收起斯安威斯坦边缘模糊的详细设置，不会改变模糊开关或当前参数值。"
+  ,"epic_parcool_momentum.configuration.sandevistanEdgeWarpDetails.expand.tooltip": "展开斯安威斯坦启动畸变的详细设置，包括拉伸强度、持续时间、上升时间和生效区域位置。"
+  ,"epic_parcool_momentum.configuration.sandevistanEdgeWarpDetails.collapse.tooltip": "收起斯安威斯坦启动畸变的详细设置，不会改变畸变开关或当前参数值。"
   ,"epic_parcool_momentum.configuration.sandevistanEdgeBlurEnabled.tooltip": "开启后，斯安威斯坦生效期间会对世界画面的四周施加径向速度模糊。界面、文字和第一人称手部不会参与模糊。关闭后不会运行这个后处理 Shader。"
   ,"epic_parcool_momentum.configuration.sandevistanEdgeBlurIntensity": "边缘模糊总体强度"
   ,"epic_parcool_momentum.configuration.sandevistanEdgeBlurIntensity.tooltip": "控制边缘模糊的整体效果比例。0.0 表示完全不可见，1.0 表示使用完整强度。如果只想整体减弱模糊、但不想改变模糊区域的位置，请调整此项。"
@@ -166,6 +197,27 @@
   ,"epic_parcool_momentum.configuration.naturalSprinterStepDodgeFirstTapMaxTicks.tooltip": "“单击 Step/双击 Dodge”模式下，第一次点按最多可以按住多少 Tick，超过该时间就不能作为双击闪避的第一次输入。"
   ,"epic_parcool_momentum.configuration.fastRunStartStepAnimation.tooltip": "开启后，进入 FastRun 时允许播放一次起手跨步动画。关闭后，进入 FastRun 永远不会自动播放起手跨步。"
   ,"epic_parcool_momentum.configuration.autoFastRunDash.tooltip": "开启后，即使 FastRun 不是通过手动按键进入，也可以自动触发一次起手跨步。关闭后，只有手动 FastRun 按键路径能够触发起手跨步。"
+  ,"epic_parcool_momentum.configuration.fastRunCameraEffectEnabled.tooltip": "开启完整的本地 FastRun 镜头速度特效，包括额外镜头 FOV、从屏幕中心向四周增强的径向拉伸、稀疏白色程序化速度线、边缘拉伸和轻度动态模糊。原版速度 FOV 仍会正常计算，EPM 在其结果上继续增加。关闭后会移除全部 FastRun 镜头效果。"
+  ,"epic_parcool_momentum.configuration.fastRunCameraFovBoostDegrees.tooltip": "设置 FastRun 移动期间额外镜头 FOV 的基础数值。达到完整移动强度后会持续保持配置值的 140%，因此默认基础值 10 度最高增加 14 度。真实 FOV 会使用单独过滤后的持续移动速度：起步跨步产生的异常高速脉冲会先被限制再进行平滑，而真正的移动减速仍会让 FOV 逐渐回落。FastRun 结束后按照配置的淡出 Tick 平滑恢复。望远镜或其他固定视野状态不会受到影响。"
+  ,"epic_parcool_momentum.configuration.fastRunCameraRadialStretchStrength.tooltip": "控制一种保持屏幕中心稳定的 FOV 式纹理拉伸。越靠近屏幕四周，拉伸会按照固定非线性曲线逐渐增强。默认值为 0.08。现在只跟随 FastRun 的持续移动强度，不再叠加起步脉冲。该效果复用现有共享后处理，不会增加额外纹理采样次数。"
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLinesEnabled.tooltip": "开启由现有 FastRun Shader 直接生成的稀疏白色径向速度线。不需要视频解码、序列帧或额外的全屏渲染通道。速度线跟随单独过滤后的持续移动强度，因此起步跨步产生的瞬间速度不会直接把速度线强度拉满。"
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLineIntensity.tooltip": "控制全部 FastRun 速度线层的最终透明度。默认值为 0.80。该数值会乘以过滤后的 FastRun 移动强度，所以移动变慢时速度线会自然减弱，退出 FastRun 后则使用现有淡出过渡。"
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLineDensity.tooltip": "控制有多少角度扇区会生成速度线。默认值 0.38 会产生接近参考视频的较稀疏效果。提高后会有更多方向出现线条，但画面可能变得杂乱并影响目标识别。"
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLineSpeed.tooltip": "控制生成的线段从受保护的屏幕中心向边缘移动的速度。默认值 5.00 现在代表程序化速度线中最快的一层，另外两层分别使用该数值的 52% 和 76%，在保持不同步运动的同时不再超过配置速度。"
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLineLength.tooltip": "控制生成速度线段的基础径向长度。参考视频中有大量射线从中央留空区域附近一直延伸到屏幕边缘，因此默认值调整为 0.46。每条线仍会产生长度差异，三层结构分别生成较长的亮线、中等线条和较淡的短线。"
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLineCenterClearRadius.tooltip": "在准星周围保留一块经过宽高比修正的圆形无速度线区域。默认值调整为 0.68，并在外侧柔和过渡，使最靠内的速度线进一步向屏幕边缘移动。宽屏分辨率下该区域也会保持圆形，不再呈现方形。"
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLineOuterFadeStart.tooltip": "控制速度线靠近屏幕边缘时从哪个位置开始淡出。默认值 0.98 会让线条像参考视频一样几乎延伸到屏幕边缘。降低该值可以产生更柔和的外圈边界。"
+  ,"epic_parcool_momentum.configuration.fastRunDynamicEffectFullSpeedMultiplier.tooltip": "控制 FastRun 动态特效在多高的有效移动速度倍率下达到最大强度，数值相对于普通 FastRun 计算。默认值 2.00 表示大约达到普通 FastRun 两倍移动速度时，额外模糊和速度线加速达到上限。系统读取移动速度属性和 ParCool 当前配置的 FastRun 速度修正，因此起步冲刺、击退和下落不会产生错误的瞬时峰值。"
+  ,"epic_parcool_momentum.configuration.fastRunDynamicBlurStrengthMultiplier.tooltip": "控制移动速度提高后，FastRun 径向运动模糊强度最多放大多少倍。默认值 2.00 会让当前 0.03 的模糊强度最高提高到 0.06。模糊采样数量不会随速度增加，因此不会增加额外纹理采样。"
+  ,"epic_parcool_momentum.configuration.fastRunDynamicBlurInwardShift.tooltip": "控制达到最大动态速度时，FastRun 模糊区域向屏幕中央扩张多少。默认值 0.16 会把默认的 0.42 至 0.90 模糊过渡范围移动到约 0.26 至 0.74。数值越高，越靠近屏幕中央的画面也会受到模糊影响。"
+  ,"epic_parcool_momentum.configuration.fastRunDynamicSpeedLineSpeedMultiplier.tooltip": "控制程序化速度线移动速度最多放大多少倍。普通 FastRun 最快的一层仍以当前配置的 5.00 作为基准。默认倍率 1.25 会在持续高速状态下将最快层平滑提高到最高 6.25，另外两层始终按比例保持更慢。"
+  ,"epic_parcool_momentum.configuration.fastRunCameraBlurStrength.tooltip": "控制 FastRun 时屏幕边缘径向模糊的纹理采样距离。数值越高，四周拖影越长。默认值降低为 0.03，因为主要速度感现在由额外 FOV 和中心向外拉伸提供。"
+  ,"epic_parcool_momentum.configuration.fastRunCameraBlurSamples.tooltip": "控制 FastRun 边缘模糊使用的采样次数。默认 6；更高数值会让拖影更平滑，但会增加全屏 Shader 的纹理读取次数。FastRun 与斯安威斯坦同时出现时只执行一次共享后处理，并使用两者需要的较高采样数。"
+  ,"epic_parcool_momentum.configuration.fastRunCameraEdgeStart.tooltip": "决定特效从屏幕中心向外的哪个位置开始出现。使用矩形屏幕半径：0 接近中心，1 接近边缘。默认 0.42，让速度效果覆盖更宽的周边区域；降低会让模糊覆盖更大的画面范围。"
+  ,"epic_parcool_momentum.configuration.fastRunCameraEdgeFull.tooltip": "决定 FastRun 拉伸和模糊在靠近屏幕边缘的哪个位置达到完整强度。该值应高于起始位置；默认 0.90，让画面外圈产生更强的运动感。"
+  ,"epic_parcool_momentum.configuration.fastRunCameraWarpStrength.tooltip": "控制FastRun持续移动期间屏幕边缘向外拉伸的强度。它不改变镜头FOV，也不改变玩家实际速度。数值过高会产生明显的画面畸变，建议保持轻度。"
+  ,"epic_parcool_momentum.configuration.fastRunCameraFadeInTicks.tooltip": "进入FastRun并达到移动速度后，镜头边缘特效从无到目标强度所需的客户端Tick。默认2 Tick，让加速反馈几乎立即出现；较高数值变化更柔和。"
+  ,"epic_parcool_momentum.configuration.fastRunCameraFadeOutTicks.tooltip": "退出FastRun、撞墙或水平速度降低后，镜头边缘特效完全消失所需的客户端Tick。默认6 Tick，在保留惯性感的同时避免留下过长拖尾。"
   ,"epic_parcool_momentum.configuration.movementAnimationSpeedCapMultiplier.tooltip": "决定玩家速度达到原版疾跑速度的多少倍时，Epic Fight 移动动画达到扩展播放速度上限。例如 1.6 表示玩家达到原版疾跑速度的 160% 时，动画播放速度达到上限。"
   ,"epic_parcool_momentum.configuration.movementAnimationMaxPlaySpeed.tooltip": "玩家速度超过原版疾跑速度后，Epic Fight 移动动画允许达到的最大播放倍率。数值越高，高速移动时腿部动画播放得越快。"
   ,"epic_parcool_momentum.configuration.catLeapPrimesPhantomAscent.tooltip": "开启后，完成 ParCool 猫跳后再次按下跳跃，可以通过 Epic Fight 原生流程触发幻影跃升。"
@@ -233,11 +285,12 @@
   ,"epic_parcool_momentum.configuration.sandevistanActivationFlashStrength": "启动白色闪光强度"
   ,"epic_parcool_momentum.configuration.sandevistanActivationFlashStrength.tooltip": "控制启动瞬间画面向白色混合的最大比例。默认值为 0.72，用于接近参考视频的强曝光感；降低可保留更多场景细节，提高到 1.0 会接近纯白。"
   ,"epic_parcool_momentum.configuration.debugSandevistanPerformance": "调试斯安威斯坦卡顿"
-  ,"epic_parcool_momentum.configuration.debugSandevistanPerformance.tooltip": "默认关闭。开启后，仅当客户端单帧耗时超过设定阈值时输出诊断日志，记录该帧渲染的残影数量、残影 CPU 耗时、后处理 Shader 耗时、绿色滤镜耗时以及当前采样配置。日志最多每 0.5 秒输出一次，测试完成后建议关闭。"
+  ,"epic_parcool_momentum.configuration.debugSandevistanPerformance.tooltip": "默认关闭。开启后，仅当单帧耗时超过阈值时记录残影数量，以及残影、遮罩准备、玩家遮罩、残影遮罩和后处理的 CPU 耗时。显卡支持时还会异步记录残影、遮罩和后处理的 GPU 耗时；framesAgo 表示该 GPU 数据来自几帧之前，n/a 表示数据尚不可用，不代表耗时为零。不会等待显卡完成计时。日志最多每 0.5 秒输出一次，测试后建议关闭。"
   ,"epic_parcool_momentum.configuration.debugSandevistanPerformanceThresholdMs": "斯安威斯坦卡顿日志阈值（毫秒）"
   ,"epic_parcool_momentum.configuration.debugSandevistanPerformanceThresholdMs.tooltip": "一帧耗时达到多少毫秒时才输出斯安威斯坦性能诊断日志。默认值为 33 毫秒，约对应低于 30 FPS；降低会捕获更多轻微波动，提高则只记录严重卡顿。"
   ,"epicfight.skill_category.parkour": "\u8dd1\u9177\u6280\u80fd"
   ,"skill.epicfight.parkour.category": "\u8dd1\u9177\u6280\u80fd"
   ,"epicfight.skill_slot.parkour": "\u8dd1\u9177\u6280\u80fd"
   ,"key.epic_parcool_momentum.sandevistan": "\u542f\u52a8\u65af\u5b89\u5a01\u65af\u5766"
+  ,"epic_parcool_momentum.configuration.resetDefaults": "\u91cd\u7f6e\u4e3a\u9ed8\u8ba4"
 }

@@ -37,30 +37,40 @@ public final class SandevistanAfterimageRenderer {
 			return;
 		}
 
-		long startedNanos = System.nanoTime();
-		renderBatch(event, VISIBLE_AFTERIMAGES);
-		SandevistanPerformanceDiagnostics.recordAfterimageBatch(
-				System.nanoTime() - startedNanos,
-				VISIBLE_AFTERIMAGES.size(),
-				afterimages.size() - VISIBLE_AFTERIMAGES.size());
+		long startedNanos = SandevistanPerformanceDiagnostics.startTimer();
+		int gpuSample = SandevistanGpuTimers.begin(SandevistanGpuTimers.Stage.AFTERIMAGES);
+		try {
+			renderBatch(event, VISIBLE_AFTERIMAGES, false);
+		} finally {
+			SandevistanGpuTimers.end(SandevistanGpuTimers.Stage.AFTERIMAGES, gpuSample);
+			SandevistanPerformanceDiagnostics.recordAfterimageBatch(
+					SandevistanPerformanceDiagnostics.elapsed(startedNanos),
+					VISIBLE_AFTERIMAGES.size(),
+					afterimages.size() - VISIBLE_AFTERIMAGES.size());
+		}
 	}
 
 	public static void renderMask(RenderLevelStageEvent event) {
 		if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL && !VISIBLE_AFTERIMAGES.isEmpty()) {
-			renderBatch(event, VISIBLE_AFTERIMAGES);
+			renderBatch(event, VISIBLE_AFTERIMAGES, true);
 		}
 	}
 
 	private static void renderBatch(
 			RenderLevelStageEvent event,
-			List<SandevistanAfterimageParticle> afterimages) {
+			List<SandevistanAfterimageParticle> afterimages,
+			boolean maskOnly) {
 		PoseStack modelViewStack = RenderSystem.getModelViewStack();
 		modelViewStack.pushPose();
 		modelViewStack.mulPoseMatrix(event.getPoseStack().last().pose());
 		RenderSystem.applyModelViewMatrix();
 		try {
 			for (SandevistanAfterimageParticle afterimage : afterimages) {
-				afterimage.renderAfterimage(event.getCamera(), event.getPartialTick());
+				if (maskOnly) {
+					afterimage.renderMask(event.getCamera(), event.getPartialTick());
+				} else {
+					afterimage.renderAfterimage(event.getCamera(), event.getPartialTick());
+				}
 			}
 		} finally {
 			modelViewStack.popPose();

@@ -8,7 +8,9 @@ import dev.spake404.epm.animation.EpmAnimations;
 import dev.spake404.epm.animation.EpmLivingMotions;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
+import yesman.epicfight.api.animation.property.AnimationEvent;
 import yesman.epicfight.api.animation.property.AnimationParameters;
+import yesman.epicfight.api.animation.property.AnimationProperty.StaticAnimationProperty;
 import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.api.asset.AssetAccessor;
 import yesman.epicfight.api.client.forgeevent.UpdatePlayerMotionEvent;
@@ -24,6 +26,12 @@ public final class CrawlAnimationHandler {
 	private static final WeakHashMap<Player, Phase> NEXT_ENTRY_MOVES = new WeakHashMap<>();
 
 	private CrawlAnimationHandler() {
+	}
+
+	public static <T extends StaticAnimation> T addEndEvent(T animation) {
+		return animation.addEvents(
+				StaticAnimationProperty.ON_END_EVENTS,
+				AnimationEvent.SimpleEvent.create(CrawlAnimationHandler::onAnimationEnd, AnimationEvent.Side.CLIENT));
 	}
 
 	public static void registerAnimations(InitAnimatorEvent event) {

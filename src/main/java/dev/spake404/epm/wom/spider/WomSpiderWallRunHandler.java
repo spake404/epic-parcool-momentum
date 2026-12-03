@@ -8,6 +8,7 @@ import dev.spake404.epm.EPM;
 import dev.spake404.epm.EPMClientHooks;
 import dev.spake404.epm.naturalsprinter.NaturalSprinterFastRunHandler;
 import dev.spake404.epm.parcool.ParCoolClimbUpState;
+import dev.spake404.epm.parcool.ParCoolVaultState;
 import dev.spake404.epm.walljump.ParCoolWallJumpHandoffState;
 import java.util.ArrayList;
 import java.util.List;
@@ -84,6 +85,11 @@ public final class WomSpiderWallRunHandler {
 		// 非 PARCOOL 模式下，这个 handler 不能持有 WOM 跑墙状态。
 		if (!WomSpiderWallRunModeGate.canUseParCoolReplacement(player, playerPatch)) {
 			stopOwnedWallRun(player, playerPatch, wallRunKeyDown);
+			return;
+		}
+
+		if (ParCoolVaultState.isActiveOrAnimating(player, playerPatch)) {
+			WomOriginalSpiderWallRunDirectionFix.releaseForParCoolVault(player, playerPatch);
 			return;
 		}
 
@@ -173,6 +179,11 @@ public final class WomSpiderWallRunHandler {
 			return false;
 		}
 		markMovementInputHandled(player);
+
+		if (ParCoolVaultState.isActiveOrAnimating(player, playerPatch)) {
+			WomOriginalSpiderWallRunDirectionFix.releaseForParCoolVault(player, playerPatch);
+			return true;
+		}
 
 		if (isWomWallBackflipAnimation(playerPatch)) {
 			logWallRunState("input_stop", "wall_backflip_animation", player, playerPatch, ACTIVE_WALL_RUNS.get(player), wallRunKeyDown);

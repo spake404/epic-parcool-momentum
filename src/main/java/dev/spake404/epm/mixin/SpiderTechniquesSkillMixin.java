@@ -2,6 +2,7 @@ package dev.spake404.epm.mixin;
 
 import dev.spake404.epm.compat.ModCompat;
 import dev.spake404.epm.EPM;
+import dev.spake404.epm.parcool.ParCoolVaultState;
 import dev.spake404.epm.wom.spider.WomOriginalSpiderWallRunDiagnostics;
 import dev.spake404.epm.wom.spider.WomOriginalSpiderWallRunDirectionFix;
 import dev.spake404.epm.wom.spider.WomSpiderWallRunDropDiagnostics;
@@ -34,6 +35,15 @@ public abstract class SpiderTechniquesSkillMixin {
 	private void parcoolxwom$replaceWallRunInput(SkillContainer container, MovementInputEvent event, CallbackInfo ci) {
 		WomSpiderWallRunDropDiagnostics.beforeOriginalInput(container, event);
 		WomSpiderWallRunControlAdapter.beforeOriginalWomInput(event);
+		PlayerPatch<?> playerPatch = event == null ? null : event.getPlayerPatch();
+		Player player = playerPatch == null ? null : playerPatch.getOriginal();
+		if (ParCoolVaultState.isActiveOrAnimating(player, playerPatch)) {
+			WomOriginalSpiderWallRunDirectionFix.releaseForParCoolVault(player, playerPatch);
+			WomSpiderWallRunDropDiagnostics.afterOriginalInput(container, event, "cancelled_for_parcool_vault");
+			WomSpiderWallRunControlAdapter.afterOriginalWomInput(event);
+			ci.cancel();
+			return;
+		}
 		if (WomSpiderWallRunHandler.handleMovementInput(event)
 				|| WomOriginalSpiderWallRunDirectionFix.beforeOriginalInput(container, event)) {
 			WomSpiderWallRunDropDiagnostics.afterOriginalInput(container, event, "cancelled_before_original");
@@ -45,6 +55,7 @@ public abstract class SpiderTechniquesSkillMixin {
 	@Inject(method = "lambda$onInitiate$1", at = @At("TAIL"), require = 0)
 	private void parcoolxwom$stabilizeOriginalWomSideWallRun(SkillContainer container, MovementInputEvent event, CallbackInfo ci) {
 		try {
+			WomOriginalSpiderWallRunDirectionFix.stabilizeSideWallRun(container, event);
 			WomSpiderWallRunDropDiagnostics.afterOriginalInput(container, event, "after_original");
 			WomOriginalSpiderWallRunDiagnostics.logAfterOriginalInput(container, event);
 		} finally {

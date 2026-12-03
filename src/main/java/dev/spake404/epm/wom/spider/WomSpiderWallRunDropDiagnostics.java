@@ -71,7 +71,8 @@ public final class WomSpiderWallRunDropDiagnostics {
 
 	private static void logDrop(PlayerPatch<?> playerPatch, Snapshot before, Snapshot after) {
 		EPM.LOGGER.info(
-				"[EPM/WomSpiderWallRunDrop] reason=original_wom_side_wallrun_lost tick={} beforeWallRunning={} afterWallRunning={} beforeWallGlide={} afterWallGlide={} beforeTimer={} afterTimer={} beforeTimerRefresh={} afterTimerRefresh={} beforeJumpKeyUp={} afterJumpKeyUp={} input=(up={}, down={}, left={}, right={}, jumping={}, shiftKeyDown={}) keys=(forward={}, back={}, left={}, right={}, jump={}, shift={}, sprint={}) state=(onGround={}, sprinting={}, crouching={}, fallDistance={}) rotBefore=(view={}, x={}, head={}, body={}, model={}) rotAfter=(view={}, x={}, head={}, body={}, model={}) wall=(activeBefore={}, activeAfter={}, lookBefore={}, lookAfter={}, viewBefore={}, viewAfter={}, bodyBefore={}, bodyAfter={}, activeContactBefore={}, activeContactAfter={}) deltaBefore=({}, {}, {}) deltaAfter=({}, {}, {}) animationBefore={} animationAfter={} elapsedBefore={} elapsedAfter={} womState={} camera={} mods=(shouldersurfing={}, ssrcamerafixes={}, cameraoverhaul={}, seramicx_smooth_f5={}, smooth_steps={}, betterlockon={}, efn={})",
+				"[EPM/WomSpiderWallRunDrop] reason=original_wom_side_wallrun_lost glideEntryReason={} tick={} beforeWallRunning={} afterWallRunning={} beforeWallGlide={} afterWallGlide={} beforeTimer={} afterTimer={} beforeTimerRefresh={} afterTimerRefresh={} beforeJumpKeyUp={} afterJumpKeyUp={} input=(up={}, down={}, left={}, right={}, jumping={}, shiftKeyDown={}) keys=(forward={}, back={}, left={}, right={}, jump={}, shift={}, sprint={}) stamina=(before={}, after={}) state=(onGround={}, sprinting={}, crouching={}, fallDistance={}) rotBefore=(view={}, x={}, head={}, body={}, model={}) rotAfter=(view={}, x={}, head={}, body={}, model={}) wall=(activeBefore={}, activeAfter={}, lookBefore={}, lookAfter={}, viewBefore={}, viewAfter={}, bodyBefore={}, bodyAfter={}, activeContactBefore={}, activeContactAfter={}) deltaBefore=({}, {}, {}) deltaAfter=({}, {}, {}) animationBefore={} animationAfter={} elapsedBefore={} elapsedAfter={} womState={} camera={} mods=(shouldersurfing={}, ssrcamerafixes={}, cameraoverhaul={}, seramicx_smooth_f5={}, smooth_steps={}, betterlockon={}, efn={})",
+				glideEntryReason(after),
 				Integer.valueOf(after.tick),
 				Integer.valueOf(before.wallRunning),
 				Integer.valueOf(after.wallRunning),
@@ -96,6 +97,8 @@ public final class WomSpiderWallRunDropDiagnostics {
 				Boolean.valueOf(after.keyJump),
 				Boolean.valueOf(after.keyShift),
 				Boolean.valueOf(after.keySprint),
+				Boolean.valueOf(before.hasWallRunStamina),
+				Boolean.valueOf(after.hasWallRunStamina),
 				Boolean.valueOf(after.onGround),
 				Boolean.valueOf(after.sprinting),
 				Boolean.valueOf(after.crouching),
@@ -145,6 +148,26 @@ public final class WomSpiderWallRunDropDiagnostics {
 		return wallRunning == -1 || wallRunning == 1;
 	}
 
+	private static String glideEntryReason(Snapshot snapshot) {
+		if (!Boolean.TRUE.equals(snapshot.wallGlide)) {
+			return "not_wall_glide";
+		}
+
+		boolean hasDirectionInput = snapshot.inputUp || snapshot.inputLeft || snapshot.inputRight;
+		if (!hasDirectionInput && !snapshot.hasWallRunStamina) {
+			return snapshot.keyForward
+					? "movement_input_missing_despite_forward_key_and_insufficient_stamina"
+					: "movement_input_missing_and_insufficient_stamina";
+		}
+		if (!hasDirectionInput) {
+			return snapshot.keyForward ? "movement_input_missing_despite_forward_key" : "movement_input_missing";
+		}
+		if (!snapshot.hasWallRunStamina) {
+			return "insufficient_stamina";
+		}
+		return "unknown_original_wallrun_predicate";
+	}
+
 	private static int wallRunningState(SkillContainer container) {
 		Integer value = integerData(container, WOMSkillDataKeys.WALL_RUNNING.get());
 		return value == null ? 0 : value.intValue();
@@ -189,6 +212,14 @@ public final class WomSpiderWallRunDropDiagnostics {
 			return localPlayerPatch.getModelYRot();
 		}
 		return player == null ? 0.0F : player.yBodyRot;
+	}
+
+	private static boolean hasWallRunStamina(PlayerPatch<?> playerPatch) {
+		try {
+			return playerPatch instanceof LocalPlayerPatch localPlayerPatch && localPlayerPatch.hasStamina(0.5F);
+		} catch (RuntimeException | LinkageError ignored) {
+			return false;
+		}
 	}
 
 	private static String animationName(PlayerPatch<?> playerPatch) {
@@ -243,6 +274,7 @@ public final class WomSpiderWallRunDropDiagnostics {
 			boolean keyJump,
 			boolean keyShift,
 			boolean keySprint,
+			boolean hasWallRunStamina,
 			boolean onGround,
 			boolean sprinting,
 			boolean crouching,
@@ -285,6 +317,7 @@ public final class WomSpiderWallRunDropDiagnostics {
 					keyDown(minecraft -> minecraft.options.keyJump.isDown()),
 					keyDown(minecraft -> minecraft.options.keyShift.isDown()),
 					keyDown(minecraft -> minecraft.options.keySprint.isDown()),
+					WomSpiderWallRunDropDiagnostics.hasWallRunStamina(playerPatch),
 					player != null && player.onGround(),
 					player != null && player.isSprinting(),
 					player != null && player.isCrouching(),

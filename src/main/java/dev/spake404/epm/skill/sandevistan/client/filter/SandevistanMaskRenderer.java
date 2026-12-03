@@ -8,6 +8,8 @@ import dev.spake404.epm.EPM;
 import dev.spake404.epm.skill.sandevistan.SandevistanStateView;
 import dev.spake404.epm.skill.sandevistan.client.SandevistanAfterimageRenderer;
 import dev.spake404.epm.skill.sandevistan.client.SandevistanClientTickClock;
+import dev.spake404.epm.skill.sandevistan.client.SandevistanGpuTimers;
+import dev.spake404.epm.skill.sandevistan.client.SandevistanPerformanceDiagnostics;
 import dev.spake404.epm.skill.sandevistan.mixin.SandevistanEntityRenderDispatcherAccessor;
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.client.Camera;
@@ -88,6 +90,19 @@ public final class SandevistanMaskRenderer {
 			return;
 		}
 
+		long startedNanos = SandevistanPerformanceDiagnostics.startTimer();
+		int gpuSample = SandevistanGpuTimers.begin(SandevistanGpuTimers.Stage.MASK);
+		try {
+			renderMaskTarget(minecraft, event);
+		} finally {
+			SandevistanGpuTimers.end(SandevistanGpuTimers.Stage.MASK, gpuSample);
+			SandevistanPerformanceDiagnostics.recordMask(
+					SandevistanPerformanceDiagnostics.elapsed(startedNanos), 0L, 0L, 0L, 0);
+		}
+	}
+
+	private static void renderMaskTarget(Minecraft minecraft, RenderLevelStageEvent event) {
+		long prepareStartedNanos = SandevistanPerformanceDiagnostics.startTimer();
 		RenderTarget mainTarget = minecraft.getMainRenderTarget();
 		TextureTarget target = ensureTarget(mainTarget);
 		if (target == null) {
@@ -97,6 +112,10 @@ public final class SandevistanMaskRenderer {
 		MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
 		boolean depthTestEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
 		boolean depthMaskEnabled = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+		long prepareNanos = 0L;
+		long playersNanos = 0L;
+		long afterimagesNanos = 0L;
+		int playerCount = 0;
 		try {
 			bufferSource.endBatch();
 			target.clear(Minecraft.ON_OSX);
@@ -104,9 +123,14 @@ public final class SandevistanMaskRenderer {
 			target.bindWrite(true);
 			RenderSystem.enableDepthTest();
 			RenderSystem.depthMask(false);
-			renderMaskedPlayers(minecraft, event, bufferSource);
+			prepareNanos = SandevistanPerformanceDiagnostics.elapsed(prepareStartedNanos);
+			long playersStartedNanos = SandevistanPerformanceDiagnostics.startTimer();
+			playerCount = renderMaskedPlayers(minecraft, event, bufferSource);
 			bufferSource.endBatch();
+			playersNanos = SandevistanPerformanceDiagnostics.elapsed(playersStartedNanos);
+			long afterimagesStartedNanos = SandevistanPerformanceDiagnostics.startTimer();
 			SandevistanAfterimageRenderer.renderMask(event);
+			afterimagesNanos = SandevistanPerformanceDiagnostics.elapsed(afterimagesStartedNanos);
 			maskReady = true;
 		} catch (RuntimeException | LinkageError exception) {
 			if (!initializationFailed) {
@@ -124,6 +148,7 @@ public final class SandevistanMaskRenderer {
 			} else {
 				RenderSystem.disableDepthTest();
 			}
+			SandevistanPerformanceDiagnostics.recordMask(0L, prepareNanos, playersNanos, afterimagesNanos, playerCount);
 		}
 	}
 
@@ -173,7 +198,7 @@ public final class SandevistanMaskRenderer {
 		}
 	}
 
-	private static void renderMaskedPlayers(
+	private static int renderMaskedPlayers(
 			Minecraft minecraft,
 			RenderLevelStageEvent event,
 			MultiBufferSource.BufferSource bufferSource) {
@@ -183,6 +208,7 @@ public final class SandevistanMaskRenderer {
 		Frustum frustum = minecraft.levelRenderer.getFrustum();
 		boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
 		boolean renderShadow = ((SandevistanEntityRenderDispatcherAccessor) dispatcher).epm$getRenderShadow();
+		int playerCount = 0;
 		dispatcher.setRenderShadow(false);
 		try {
 			for (Player player : minecraft.level.players()) {
@@ -215,10 +241,12 @@ public final class SandevistanMaskRenderer {
 						poseStack,
 						bufferSource,
 						packedLight);
+				playerCount++;
 			}
 		} finally {
 			dispatcher.setRenderShadow(renderShadow);
 		}
+		return playerCount;
 	}
 
 	private static boolean shouldMask(Minecraft minecraft, Player player) {

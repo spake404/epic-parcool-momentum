@@ -78,6 +78,17 @@ repositories {
             includeGroup 'curse.maven'
         }
     }
+
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+configurations {
+    immediatelyFastDevelopment
 }
 
 dependencies {
@@ -102,19 +113,30 @@ dependencies {
     implementation fg.deobf("curse.maven:gliders-828331:7349611")
     implementation fg.deobf("net.threetag:PalladiumCore-forge:1.20-2.0.0.0:forge")
     implementation fg.deobf("curse.maven:playeranimator-658587:4587214")
-    implementation fg.deobf("curse.maven:shoulder-surfing-reloaded-243190:8151315")
-    implementation fg.deobf("curse.maven:shoulder-surfing-reloaded-camera-fixes-additions-1531224:8219152")
-    implementation fg.deobf("curse.maven:epic-fight-x-better-lock-on-better-third-person-qol-fixes-1511653:8219164")
-    implementation fg.deobf("curse.maven:better-lock-on-1339577:8332801")
-    implementation fg.deobf("curse.maven:seramicxs-smooth-f5-1531249:8130965")
+    compileOnly fg.deobf("curse.maven:shoulder-surfing-reloaded-243190:8151315")
+    compileOnly fg.deobf("curse.maven:shoulder-surfing-reloaded-camera-fixes-additions-1531224:8219152")
+    compileOnly fg.deobf("curse.maven:epic-fight-x-better-lock-on-better-third-person-qol-fixes-1511653:8219164")
+    compileOnly fg.deobf("curse.maven:better-lock-on-1339577:8332801")
+    compileOnly fg.deobf("curse.maven:seramicxs-smooth-f5-1531249:8130965")
     implementation fg.deobf("curse.maven:embeddium-908741:5681725")
     implementation fg.deobf("curse.maven:oculus-581495:6020952")
     implementation fg.deobf("curse.maven:asyncparticles-1215753:8551952")
+    implementation fg.deobf("curse.maven:distant-horizons-508933:9004753")
+
+    runtimeOnly fg.deobf("curse.maven:accelerated-rendering-1314021:8448250")
+    runtimeOnly fg.deobf("maven.modrinth:better-clouds:hQgUzZa4")
+    runtimeOnly fg.deobf("maven.modrinth:enhancedvisuals:4IG1vNXQ")
+    immediatelyFastDevelopment fg.deobf("maven.modrinth:immediatelyfast:rvsLEEZU")
+    runtimeOnly fg.deobf("maven.modrinth:gputape:mMc55fB1")
+    runtimeOnly fg.deobf("maven.modrinth:yacl:sCWgXDYQ")
+    runtimeOnly fg.deobf("maven.modrinth:creativecore:ChKayKur")
 
     // Add mod dependencies here when implementation starts.
     // Example:
     // implementation fg.deobf("curse.maven:some-mod-project-id:file-id")
 }
+
+apply from: 'gradle/immediatelyfast-development.gradle'
 
 tasks.matching { it.name.startsWith('prepareRun') }.configureEach {
     dependsOn tasks.named('createSrgToMcp')
@@ -161,6 +183,54 @@ tasks.named('jar', Jar).configure {
     }
 
     finalizedBy 'reobfJar'
+}
+
+def verifyMixinRefmap = tasks.register('verifyMixinRefmap') {
+    group = 'verification'
+    description = 'Verifies required production Mixin mappings in the final reobfuscated JAR.'
+    dependsOn tasks.named('reobfJar')
+
+    doLast {
+        def jarFile = tasks.named('jar', Jar).get().archiveFile.get().asFile
+        if (!jarFile.isFile()) {
+            throw new GradleException("Final mod JAR was not found: ${jarFile}")
+        }
+
+        def refmapName = "${mod_id}.refmap.json"
+        def requiredMappings = [
+                'dev/spake404/epm/skill/sandevistan/mixin/SandevistanPostChainAccessor'               : 'passes',
+                'dev/spake404/epm/skill/sandevistan/mixin/SandevistanClientLevelMixin'                : 'tickNonPassenger',
+                'dev/spake404/epm/skill/sandevistan/mixin/SandevistanServerLevelMixin'                : 'tickNonPassenger',
+                'dev/spake404/epm/skill/sandevistan/mixin/SandevistanEntityRenderDispatcherAccessor' : 'shouldRenderShadow'
+        ]
+
+        def zipFile = new java.util.zip.ZipFile(jarFile)
+        try {
+            def refmapEntry = zipFile.getEntry(refmapName)
+            if (refmapEntry == null || refmapEntry.size <= 0L) {
+                throw new GradleException("${jarFile.name} is missing the non-empty ${refmapName}")
+            }
+
+            def refmap
+            zipFile.getInputStream(refmapEntry).withCloseable { input ->
+                refmap = new groovy.json.JsonSlurper().parse(input)
+            }
+
+            requiredMappings.each { mixinClass, sourceMember ->
+                def mappedMember = refmap.mappings?.get(mixinClass)?.get(sourceMember)
+                if (!(mappedMember instanceof String) || mappedMember.trim().isEmpty()) {
+                    throw new GradleException(
+                            "${refmapName} is missing ${mixinClass} -> ${sourceMember}")
+                }
+            }
+        } finally {
+            zipFile.close()
+        }
+    }
+}
+
+tasks.named('build').configure {
+    dependsOn verifyMixinRefmap
 }
 
 tasks.withType(JavaCompile).configureEach {

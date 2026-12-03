@@ -1,0 +1,78 @@
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassWriter
+import org.objectweb.asm.commons.ClassRemapper
+import org.objectweb.asm.commons.Remapper
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.ow2.asm:asm-commons:9.7.1'
+    }
+}
+
+def developmentJar = layout.buildDirectory.file('development-mods/immediatelyfast-1.5.5-named.jar')
+def mappingFile = layout.buildDirectory.file('createSrgToMcp/output.srg')
+
+def prepareImmediatelyFastDevelopment = tasks.register('prepareImmediatelyFastDevelopment') {
+    dependsOn tasks.named('createSrgToMcp')
+    inputs.files(configurations.immediatelyFastDevelopment)
+    inputs.file(mappingFile)
+    outputs.file(developmentJar)
+
+    doLast {
+        def memberNames = [:]
+        mappingFile.get().asFile.eachLine('UTF-8') { line ->
+            def parts = line.split(' ')
+            if (parts[0] == 'MD:' || parts[0] == 'FD:') {
+                def sourceName = parts[1].tokenize('/').last()
+                def targetName = parts[parts[0] == 'MD:' ? 3 : 2].tokenize('/').last()
+                if (sourceName ==~ /[fm]_\d+_/) {
+                    def existingName = memberNames.put(sourceName, targetName)
+                    if (existingName != null && existingName != targetName) {
+                        throw new GradleException("Ambiguous development mapping for ${sourceName}")
+                    }
+                }
+            }
+        }
+
+        def remapper = new Remapper() {
+            @Override
+            Object mapValue(Object value) {
+                if (value instanceof String) {
+                    return value.replaceAll(/\b[fm]_\d+_\b/) { member ->
+                        memberNames.get(member, member)
+                    }
+                }
+                return super.mapValue(value)
+            }
+        }
+
+        def outputFile = developmentJar.get().asFile
+        outputFile.parentFile.mkdirs()
+        new java.util.zip.ZipFile(configurations.immediatelyFastDevelopment.singleFile).withCloseable { source ->
+            new java.util.zip.ZipOutputStream(new FileOutputStream(outputFile)).withCloseable { output ->
+                source.entries().each { entry ->
+                    byte[] contents = source.getInputStream(entry).withCloseable { input -> input.bytes }
+                    if (entry.name.endsWith('.class') && entry.name.contains('/injection/mixins/')) {
+                        def writer = new ClassWriter(0)
+                        new ClassReader(contents).accept(new ClassRemapper(writer, remapper), 0)
+                        contents = writer.toByteArray()
+                    }
+                    output.putNextEntry(new java.util.zip.ZipEntry(entry.name))
+                    output.write(contents)
+                    output.closeEntry()
+                }
+            }
+        }
+    }
+}
+
+dependencies {
+    runtimeOnly files(prepareImmediatelyFastDevelopment)
+}
+
+tasks.matching { it.name == 'prepareRunClient' }.configureEach {
+    dependsOn prepareImmediatelyFastDevelopment
+}

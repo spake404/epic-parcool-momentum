@@ -4,6 +4,7 @@ import dev.spake404.epm.EPM;
 import dev.spake404.epm.config.EPMConfig;
 import dev.spake404.epm.compat.WomCompatBridge;
 import dev.spake404.epm.parcool.ParCoolClimbUpState;
+import dev.spake404.epm.parcool.ParCoolVaultState;
 import java.util.WeakHashMap;
 
 import com.alrex.parcool.client.input.KeyBindings;
@@ -38,6 +39,9 @@ public final class WomSpiderWallRunControlAdapter {
 
 		PlayerPatch<?> playerPatch = event.getPlayerPatch();
 		Player player = playerPatch == null ? null : playerPatch.getOriginal();
+		if (ParCoolVaultState.isActiveOrAnimating(player, playerPatch)) {
+			return false;
+		}
 		if (!shouldUseOriginalWomWallRunControls(player, playerPatch)) {
 			return false;
 		}
@@ -60,6 +64,9 @@ public final class WomSpiderWallRunControlAdapter {
 
 		PlayerPatch<?> playerPatch = event.getPlayerPatch();
 		Player player = playerPatch == null ? null : playerPatch.getOriginal();
+		if (ParCoolVaultState.isActiveOrAnimating(player, playerPatch)) {
+			return false;
+		}
 		if (!shouldUseOriginalWomWallRunControls(player, playerPatch)) {
 			return false;
 		}
@@ -97,6 +104,9 @@ public final class WomSpiderWallRunControlAdapter {
 		}
 
 		restoreInput(player);
+		if (ParCoolVaultState.isActiveOrAnimating(player, playerPatch)) {
+			return;
+		}
 		if (!shouldUseOriginalWomWallRunControls(player, playerPatch) || !isWallRunKeyDown() || !isForwardDown(input)
 				|| WomSpiderWallMovementState.isWallBackflipActive(playerPatch)) {
 			return;

@@ -19,6 +19,27 @@ public final class EPMConfig {
 	private static final ForgeConfigSpec.IntValue NATURAL_SPRINTER_STEP_DODGE_FIRST_TAP_MAX_TICKS;
 	private static final ForgeConfigSpec.BooleanValue FAST_RUN_START_STEP_ANIMATION;
 	private static final ForgeConfigSpec.BooleanValue AUTO_FAST_RUN_DASH;
+	private static final ForgeConfigSpec.BooleanValue FAST_RUN_CAMERA_EFFECT_ENABLED;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_CAMERA_FOV_BOOST_DEGREES;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_CAMERA_RADIAL_STRETCH_STRENGTH;
+	private static final ForgeConfigSpec.BooleanValue FAST_RUN_SPEED_LINES_ENABLED;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_SPEED_LINE_INTENSITY;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_SPEED_LINE_DENSITY;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_SPEED_LINE_SPEED;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_SPEED_LINE_LENGTH;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_SPEED_LINE_CENTER_CLEAR_RADIUS;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_SPEED_LINE_OUTER_FADE_START;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_DYNAMIC_EFFECT_FULL_SPEED_MULTIPLIER;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_DYNAMIC_BLUR_STRENGTH_MULTIPLIER;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_DYNAMIC_BLUR_INWARD_SHIFT;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_DYNAMIC_SPEED_LINE_SPEED_MULTIPLIER;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_CAMERA_BLUR_STRENGTH;
+	private static final ForgeConfigSpec.IntValue FAST_RUN_CAMERA_BLUR_SAMPLES;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_CAMERA_EDGE_START;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_CAMERA_EDGE_FULL;
+	private static final ForgeConfigSpec.DoubleValue FAST_RUN_CAMERA_WARP_STRENGTH;
+	private static final ForgeConfigSpec.IntValue FAST_RUN_CAMERA_FADE_IN_TICKS;
+	private static final ForgeConfigSpec.IntValue FAST_RUN_CAMERA_FADE_OUT_TICKS;
 	private static final ForgeConfigSpec.DoubleValue MOVEMENT_ANIMATION_SPEED_CAP_MULTIPLIER;
 	private static final ForgeConfigSpec.DoubleValue MOVEMENT_ANIMATION_MAX_PLAY_SPEED;
 	private static final ForgeConfigSpec.ConfigValue<List<? extends String>> TACZ_BAREHAND_SPRINT_TYPES;
@@ -177,6 +198,95 @@ public final class EPMConfig {
 						"true: when FastRun is entered by a non-manual path, it can still auto-trigger one startup step.",
 						"false: non-manual FastRun entry does not auto-trigger a startup step; only the manual FastRun key path can do it.")
 				.define("autoFastRunDash", true);
+		FAST_RUN_CAMERA_EFFECT_ENABLED = builder
+				.translation("epic_parcool_momentum.configuration.fastRunCameraEffectEnabled")
+				.comment(
+						"Enables the local FastRun camera speed effect.",
+						"The effect combines an additional camera FOV with one shared EPM post-processing pass.")
+				.define("fastRunCameraEffectEnabled", true);
+		FAST_RUN_CAMERA_FOV_BOOST_DEGREES = builder
+				.translation("epic_parcool_momentum.configuration.fastRunCameraFovBoostDegrees")
+				.comment(
+						"Base additional camera FOV, in degrees, while FastRun is moving.",
+						"The effect reaches 140% at full speed, follows filtered sustained movement, and ignores startup impulse spikes.",
+						"It fades out when FastRun ends.")
+				.defineInRange("fastRunCameraFovBoostDegrees", 10.0D, 0.0D, 30.0D);
+		FAST_RUN_CAMERA_RADIAL_STRETCH_STRENGTH = builder
+				.translation("epic_parcool_momentum.configuration.fastRunCameraRadialStretchStrength")
+				.comment("Center-preserving radial FOV stretch that grows toward the screen border during FastRun.")
+				.defineInRange("fastRunCameraRadialStretchStrength", 0.08D, 0.0D, 0.25D);
+		FAST_RUN_SPEED_LINES_ENABLED = builder
+				.translation("epic_parcool_momentum.configuration.fastRunSpeedLinesEnabled")
+				.comment("Enables sparse white procedural speed lines while FastRun is moving.")
+				.define("fastRunSpeedLinesEnabled", true);
+		FAST_RUN_SPEED_LINE_INTENSITY = builder
+				.translation("epic_parcool_momentum.configuration.fastRunSpeedLineIntensity")
+				.comment("Overall opacity of the procedural FastRun speed lines.")
+				.defineInRange("fastRunSpeedLineIntensity", 0.8D, 0.0D, 1.0D);
+		FAST_RUN_SPEED_LINE_DENSITY = builder
+				.translation("epic_parcool_momentum.configuration.fastRunSpeedLineDensity")
+				.comment("Fraction of angular sectors that contain FastRun speed lines.")
+				.defineInRange("fastRunSpeedLineDensity", 0.38D, 0.05D, 1.0D);
+		FAST_RUN_SPEED_LINE_SPEED = builder
+				.translation("epic_parcool_momentum.configuration.fastRunSpeedLineSpeed")
+				.comment("Outward travel speed of the procedural FastRun speed lines.")
+				.defineInRange("fastRunSpeedLineSpeed", 5.0D, 0.0D, 8.0D);
+		FAST_RUN_SPEED_LINE_LENGTH = builder
+				.translation("epic_parcool_momentum.configuration.fastRunSpeedLineLength")
+				.comment("Base radial length of each procedural FastRun speed-line segment.")
+				.defineInRange("fastRunSpeedLineLength", 0.46D, 0.05D, 0.8D);
+		FAST_RUN_SPEED_LINE_CENTER_CLEAR_RADIUS = builder
+				.translation("epic_parcool_momentum.configuration.fastRunSpeedLineCenterClearRadius")
+				.comment("Aspect-corrected circular radius around the screen center kept clear of FastRun speed lines.")
+				.defineInRange("fastRunSpeedLineCenterClearRadius", 0.68D, 0.0D, 0.8D);
+		FAST_RUN_SPEED_LINE_OUTER_FADE_START = builder
+				.translation("epic_parcool_momentum.configuration.fastRunSpeedLineOuterFadeStart")
+				.comment("Normalized screen radius where FastRun speed lines begin fading near the border.")
+				.defineInRange("fastRunSpeedLineOuterFadeStart", 0.98D, 0.5D, 1.0D);
+		FAST_RUN_DYNAMIC_EFFECT_FULL_SPEED_MULTIPLIER = builder
+				.translation("epic_parcool_momentum.configuration.fastRunDynamicEffectFullSpeedMultiplier")
+				.comment("Effective movement-speed multiplier relative to normal FastRun where dynamic blur and speed-line acceleration reach their configured maximum.")
+				.defineInRange("fastRunDynamicEffectFullSpeedMultiplier", 2.0D, 1.1D, 4.0D);
+		FAST_RUN_DYNAMIC_BLUR_STRENGTH_MULTIPLIER = builder
+				.translation("epic_parcool_momentum.configuration.fastRunDynamicBlurStrengthMultiplier")
+				.comment("Maximum multiplier applied to FastRun radial blur strength at the configured full dynamic speed.")
+				.defineInRange("fastRunDynamicBlurStrengthMultiplier", 2.0D, 1.0D, 5.0D);
+		FAST_RUN_DYNAMIC_BLUR_INWARD_SHIFT = builder
+				.translation("epic_parcool_momentum.configuration.fastRunDynamicBlurInwardShift")
+				.comment("Maximum amount that the FastRun blur region expands inward toward the screen center at high speed.")
+				.defineInRange("fastRunDynamicBlurInwardShift", 0.16D, 0.0D, 0.4D);
+		FAST_RUN_DYNAMIC_SPEED_LINE_SPEED_MULTIPLIER = builder
+				.translation("epic_parcool_momentum.configuration.fastRunDynamicSpeedLineSpeedMultiplier")
+				.comment("Maximum multiplier applied to the FastRun procedural speed-line travel speed at the configured full dynamic speed.")
+				.defineInRange("fastRunDynamicSpeedLineSpeedMultiplier", 1.25D, 1.0D, 4.0D);
+		FAST_RUN_CAMERA_BLUR_STRENGTH = builder
+				.translation("epic_parcool_momentum.configuration.fastRunCameraBlurStrength")
+				.comment("Radial blur sampling distance at the screen edge during FastRun.")
+				.defineInRange("fastRunCameraBlurStrength", 0.03D, 0.0D, 0.15D);
+		FAST_RUN_CAMERA_BLUR_SAMPLES = builder
+				.translation("epic_parcool_momentum.configuration.fastRunCameraBlurSamples")
+				.comment("Number of radial blur samples used by the shared screen pass while FastRun is visible.")
+				.defineInRange("fastRunCameraBlurSamples", 6, 1, 8);
+		FAST_RUN_CAMERA_EDGE_START = builder
+				.translation("epic_parcool_momentum.configuration.fastRunCameraEdgeStart")
+				.comment("Normalized rectangular screen radius where the FastRun effect begins. Lower values affect more of the screen.")
+				.defineInRange("fastRunCameraEdgeStart", 0.42D, 0.0D, 0.99D);
+		FAST_RUN_CAMERA_EDGE_FULL = builder
+				.translation("epic_parcool_momentum.configuration.fastRunCameraEdgeFull")
+				.comment("Normalized rectangular screen radius where the FastRun effect reaches full strength.")
+				.defineInRange("fastRunCameraEdgeFull", 0.90D, 0.01D, 1.0D);
+		FAST_RUN_CAMERA_WARP_STRENGTH = builder
+				.translation("epic_parcool_momentum.configuration.fastRunCameraWarpStrength")
+				.comment("Sustained screen-edge radial stretch while FastRun is moving at speed.")
+				.defineInRange("fastRunCameraWarpStrength", 0.075D, 0.0D, 0.20D);
+		FAST_RUN_CAMERA_FADE_IN_TICKS = builder
+				.translation("epic_parcool_momentum.configuration.fastRunCameraFadeInTicks")
+				.comment("Ticks used to smoothly reach the FastRun screen-effect strength.")
+				.defineInRange("fastRunCameraFadeInTicks", 2, 1, 40);
+		FAST_RUN_CAMERA_FADE_OUT_TICKS = builder
+				.translation("epic_parcool_momentum.configuration.fastRunCameraFadeOutTicks")
+				.comment("Ticks used to smoothly remove the FastRun screen effect after slowing down or leaving FastRun.")
+				.defineInRange("fastRunCameraFadeOutTicks", 6, 1, 40);
 		MOVEMENT_ANIMATION_SPEED_CAP_MULTIPLIER = builder
 				.translation("epic_parcool_momentum.configuration.movementAnimationSpeedCapMultiplier")
 				.comment(
@@ -614,6 +724,90 @@ public final class EPMConfig {
 
 	public static boolean autoFastRunDash() {
 		return AUTO_FAST_RUN_DASH.get();
+	}
+
+	public static boolean fastRunCameraEffectEnabled() {
+		return FAST_RUN_CAMERA_EFFECT_ENABLED.get();
+	}
+
+	public static float fastRunCameraFovBoostDegrees() {
+		return FAST_RUN_CAMERA_FOV_BOOST_DEGREES.get().floatValue();
+	}
+
+	public static float fastRunCameraRadialStretchStrength() {
+		return FAST_RUN_CAMERA_RADIAL_STRETCH_STRENGTH.get().floatValue();
+	}
+
+	public static boolean fastRunSpeedLinesEnabled() {
+		return FAST_RUN_SPEED_LINES_ENABLED.get();
+	}
+
+	public static float fastRunSpeedLineIntensity() {
+		return FAST_RUN_SPEED_LINE_INTENSITY.get().floatValue();
+	}
+
+	public static float fastRunSpeedLineDensity() {
+		return FAST_RUN_SPEED_LINE_DENSITY.get().floatValue();
+	}
+
+	public static float fastRunSpeedLineSpeed() {
+		return FAST_RUN_SPEED_LINE_SPEED.get().floatValue();
+	}
+
+	public static float fastRunSpeedLineLength() {
+		return FAST_RUN_SPEED_LINE_LENGTH.get().floatValue();
+	}
+
+	public static float fastRunSpeedLineCenterClearRadius() {
+		return FAST_RUN_SPEED_LINE_CENTER_CLEAR_RADIUS.get().floatValue();
+	}
+
+	public static float fastRunSpeedLineOuterFadeStart() {
+		return FAST_RUN_SPEED_LINE_OUTER_FADE_START.get().floatValue();
+	}
+
+	public static float fastRunDynamicEffectFullSpeedMultiplier() {
+		return FAST_RUN_DYNAMIC_EFFECT_FULL_SPEED_MULTIPLIER.get().floatValue();
+	}
+
+	public static float fastRunDynamicBlurStrengthMultiplier() {
+		return FAST_RUN_DYNAMIC_BLUR_STRENGTH_MULTIPLIER.get().floatValue();
+	}
+
+	public static float fastRunDynamicBlurInwardShift() {
+		return FAST_RUN_DYNAMIC_BLUR_INWARD_SHIFT.get().floatValue();
+	}
+
+	public static float fastRunDynamicSpeedLineSpeedMultiplier() {
+		return FAST_RUN_DYNAMIC_SPEED_LINE_SPEED_MULTIPLIER.get().floatValue();
+	}
+
+	public static float fastRunCameraBlurStrength() {
+		return FAST_RUN_CAMERA_BLUR_STRENGTH.get().floatValue();
+	}
+
+	public static int fastRunCameraBlurSamples() {
+		return FAST_RUN_CAMERA_BLUR_SAMPLES.get();
+	}
+
+	public static float fastRunCameraEdgeStart() {
+		return FAST_RUN_CAMERA_EDGE_START.get().floatValue();
+	}
+
+	public static float fastRunCameraEdgeFull() {
+		return FAST_RUN_CAMERA_EDGE_FULL.get().floatValue();
+	}
+
+	public static float fastRunCameraWarpStrength() {
+		return FAST_RUN_CAMERA_WARP_STRENGTH.get().floatValue();
+	}
+
+	public static int fastRunCameraEffectFadeInTicks() {
+		return FAST_RUN_CAMERA_FADE_IN_TICKS.get();
+	}
+
+	public static int fastRunCameraEffectFadeOutTicks() {
+		return FAST_RUN_CAMERA_FADE_OUT_TICKS.get();
 	}
 
 	public static double movementAnimationSpeedCapMultiplier() {

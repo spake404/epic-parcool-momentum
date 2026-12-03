@@ -1,14 +1,22 @@
 package dev.spake404.epm.skill.sandevistan.client;
 
 import dev.spake404.epm.config.EPMConfig;
+import dev.spake404.epm.skill.sandevistan.client.filter.SandevistanMaskRenderTypes;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import yesman.epicfight.api.client.model.Mesh;
 import yesman.epicfight.api.utils.EntitySnapshot;
 import yesman.epicfight.client.particle.EntityAfterimageParticle;
+import yesman.epicfight.client.renderer.EpicFightRenderTypes;
 import yesman.epicfight.world.capabilities.EpicFightCapabilities;
 import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
 
@@ -126,7 +134,85 @@ final class SandevistanAfterimageParticle extends EntityAfterimageParticle {
 	}
 
 	void renderAfterimage(Camera camera, float partialTick) {
-		super.render(null, camera, partialTick);
+		float renderedAlpha = Mth.lerp(partialTick, this.alphaO, this.alpha);
+		int packedLight = getLightColor(partialTick);
+		PoseStack poseStack = new PoseStack();
+		setupPoseStack(poseStack, camera, partialTick);
+		MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+		try {
+			entitySnapshot.renderTextured(
+					poseStack,
+					buffers,
+					EpicFightRenderTypes::entityAfterimageStencil,
+					Mesh.DrawingFunction.POSITION_TEX,
+					0,
+					0.0F,
+					0.0F,
+					0.0F,
+					1.0F);
+			entitySnapshot.renderItems(
+					poseStack,
+					buffers,
+					EpicFightRenderTypes.itemAfterimageStencil(),
+					Mesh.DrawingFunction.POSITION_TEX,
+					packedLight,
+					1.0F);
+			buffers.endBatch();
+
+			entitySnapshot.render(
+					poseStack,
+					buffers,
+					EpicFightRenderTypes.entityAfterimageWhite(),
+					Mesh.DrawingFunction.POSITION_TEX_COLOR_LIGHTMAP,
+					packedLight,
+					this.rCol,
+					this.gCol,
+					this.bCol,
+					renderedAlpha);
+			entitySnapshot.renderItems(
+					poseStack,
+					buffers,
+					EpicFightRenderTypes.itemAfterimageWhite(),
+					Mesh.DrawingFunction.POSITION_TEX_COLOR_LIGHTMAP,
+					packedLight,
+					renderedAlpha);
+			buffers.endBatch();
+		} finally {
+			revert(poseStack);
+		}
+	}
+
+	void renderMask(Camera camera, float partialTick) {
+		if (!SandevistanMaskRenderTypes.isReady()) {
+			renderAfterimage(camera, partialTick);
+			return;
+		}
+		float renderedAlpha = Mth.lerp(partialTick, this.alphaO, this.alpha);
+		if (renderedAlpha <= 0.0F) {
+			return;
+		}
+		PoseStack poseStack = new PoseStack();
+		setupPoseStack(poseStack, camera, partialTick);
+		MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+		float[] shaderColor = RenderSystem.getShaderColor();
+		float previousRed = shaderColor[0];
+		float previousGreen = shaderColor[1];
+		float previousBlue = shaderColor[2];
+		float previousAlpha = shaderColor[3];
+		try {
+			RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, renderedAlpha);
+			entitySnapshot.renderTextured(poseStack, buffers, SandevistanMaskRenderTypes::entityMask,
+					Mesh.DrawingFunction.POSITION_TEX, 0, 1.0F, 1.0F, 1.0F, 1.0F);
+			entitySnapshot.renderItems(poseStack, buffers, SandevistanMaskRenderTypes.itemMask(),
+					Mesh.DrawingFunction.POSITION_TEX, 0, 1.0F);
+		} finally {
+			try {
+				buffers.endBatch();
+			} finally {
+				RenderSystem.setShaderColor(previousRed, previousGreen, previousBlue, previousAlpha);
+				revert(poseStack);
+			}
+		}
 	}
 
 	boolean isVisible(Frustum frustum) {

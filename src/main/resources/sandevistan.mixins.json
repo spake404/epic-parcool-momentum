@@ -1,5 +1,5 @@
 {
-  "required": false,
+  "required": true,
   "minVersion": "0.8",
   "package": "dev.spake404.epm.skill.sandevistan.mixin",
   "plugin": "dev.spake404.epm.mixin.EPMMixinPlugin",

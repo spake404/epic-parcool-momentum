@@ -1,6 +1,24 @@
-# Epic ParCool: Momentum 4.0.0 Changelog
+# Epic ParCool: Momentum 4.0.0 Changelog (3.8.0 → 2026-09-01)
 
 ## 中文
+
+### 自定义 FastRun 动画系统
+
+- **FastRun 动画系统独立化**：FastRun 不再只是 WOM Natural Sprinter 的附属功能，EPM 现在可以独立接管 EpicParCool 的 FastRun 动画表现和相关跨步视觉效果。
+- **无 WOM 武器 FastRun**：即使没有安装 Weapons of Miracles，也可以根据当前 Epic Fight 武器的 RUN 动画自动生成对应的 FastRun 动画，避免所有武器都回退到同一个默认动作。
+- **数据包动画规则**：支持按 Epic Fight 武器类型、具体物品和 weapon style 匹配 FastRun 动画，并支持按优先级尝试多个候选动画。
+- **内置武器模板**：加入 Epic Fight、WOM、EpicFight Extra 和 EpicFight Nightfall 的常用武器类型与 style 配置，覆盖太刀、镰刀、大太刀、长柄武器等多种动作。
+- **武器切换稳定性**：修复切换武器、切换空手或切换 weapon style 后继续使用旧 FastRun 动画的问题，并在需要时等待当前武器动作刷新后再生成新动作。
+- **动画诊断 HUD**：新增 Epic Fight 当前动画 ID 显示与复制功能，方便排查武器动画和数据包匹配问题。
+
+### Custom FastRun Animation System
+
+- **Standalone FastRun animation control**: FastRun is no longer only a WOM Natural Sprinter add-on. EPM can independently control EpicParCool FastRun presentation and related step visuals.
+- **FastRun without WOM**: custom FastRun remains available without Weapons of Miracles. When no explicit rule exists, the current Epic Fight weapon RUN animation can be used to generate a matching FastRun animation instead of falling back to one universal pose.
+- **Datapack animation rules**: FastRun animations can match Epic Fight weapon types, individual items, and weapon styles, with ordered fallback candidates when an animation is unavailable.
+- **Built-in weapon templates**: added common Epic Fight, WOM, EpicFight Extra, and EpicFight Nightfall weapon-type and style rules for tachi, scythe, great tachi, polearm, and other weapon sets.
+- **Weapon-switch stability**: fixed stale FastRun animations after switching weapons, switching to barehand, or changing weapon style. The no-WOM generator can wait for the current weapon animation to refresh before creating a new rule.
+- **Animation diagnostic HUD**: added current Epic Fight animation ID display and clipboard copying for animation and datapack debugging.
 
 ### Forge 兼容性
 
@@ -34,6 +52,22 @@
 - **新增独立配置项**：`fastRunVaultChainFix` 默认开启，可在配置或 ParCool Alt+P 设置页中关闭；关闭后恢复 ParCool 原生 Vault action 时序。
 - **调整 Vault 检测空间**：Vault 可翻越空间检测调整为 1.5，配合 ParCool 原生扫描改善连续障碍和三格空间下的触发稳定性。
 
+### 动作衔接与兼容仲裁
+
+- **ClimbUp 后续衔接**：ParCool ClimbUp 可以预备 Epic Fight Phantom Ascent，并提供上升速度、短时横向空中控制和后续跳跃保护配置。
+- **WallJump 战斗衔接**：ParCool WallJump 可以开启短时 Epic Fight 空中攻击窗口，并支持 TaCZ 在墙跳期间优先取消墙跳并立即射击。
+- **Combat Mastery II 兼容**：EpicFightX Combat Mastery II 可以与 EPM 的 FastRun 控制模式衔接，清理残留速度效果并复用 Natural Sprinter 起步逻辑。
+- **WOM Spider Techniques 仲裁**：新增正面墙角度判断和墙面接触兼容，在正面看墙时保留 WOM 墙跳优先，在侧向跑墙时提高 ParCool WallJump 的触发稳定性。
+- **调试日志**：新增输入事件顺序、JumpActionArbiter、Phantom Ascent、WallJump、Vault、ClingToCliff 和 FastRun 状态诊断，默认关闭并受配置控制。
+
+### Action Chaining And Compatibility Arbitration
+
+- **ClimbUp follow-up**: ParCool ClimbUp can prime Epic Fight Phantom Ascent and provides configurable upward velocity, short lateral air control, and follow-up fall protection.
+- **WallJump combat follow-up**: ParCool WallJump can open a short Epic Fight air-attack window, while TaCZ can cancel WallJump and fire immediately when configured.
+- **Combat Mastery II compatibility**: EpicFightX Combat Mastery II can hand off to EPM FastRun control modes, clear stale speed effects, and reuse Natural Sprinter startup behavior.
+- **WOM Spider Techniques arbitration**: added front-facing wall-angle and wall-contact checks so direct wall-facing input can keep WOM priority while side wall-run input more reliably selects ParCool WallJump.
+- **Diagnostics**: added configurable input-order, JumpActionArbiter, Phantom Ascent, WallJump, Vault, ClingToCliff, and FastRun state diagnostics, quiet by default.
+
 ### 高速移动动画播放曲线
 
 - **扩展 Epic Fight 玩家移动动画的高速播放区间**：普通行走和原版疾跑速度范围继续使用 Epic Fight 原有 `MovementAnimation` 播放逻辑；超过原版疾跑速度后，动画播放倍率会继续随玩家实际水平移动速度提高，不再在普通疾跑时提前触顶。
@@ -42,6 +76,20 @@
 - **普通跑步与 FastRun 共用曲线**：Epic Fight 武器 RUN、WOM `BIPED_SPRINT` / `BIPED_SPRINT_BAREHAND`，以及复用武器 RUN 的自动 FastRun，只要实际动画类型为 `MovementAnimation`，都会使用同一条高速动态曲线。
 - **保持非移动动画兼容**：LinkAnimation、普通 `StaticAnimation`、攻击、Step、跳跃和滑铲动画不受该曲线直接影响；动画自身的 `PLAY_SPEED_MODIFIER` 仍会在基础播放倍率之后正常应用。
 - **新增两个可调配置项**：`movementAnimationSpeedCapMultiplier` 默认 `1.6`，控制达到动画上限所需的相对疾跑速度；`movementAnimationMaxPlaySpeed` 默认 `1.856`，控制玩家 `MovementAnimation` 的最大播放倍率。两个选项均已加入 ParCool Alt+P 设置页。
+
+### FastRun 耐力耗尽处理
+
+- **Epic Fight 耐力来源的长按模式**：FastRun 因耐力耗尽退出后，只要玩家仍持续按住 FastRun 输入，就不会因为恢复 1 点耐力而立即反复进入 FastRun；耐力恢复到最大值的 50% 后才允许自动恢复。
+- **切换模式的重新触发边沿**：切换模式在耐力耗尽退出后保持普通奔跑，必须松开并重新按下 FastRun 键才会再次启动，不会把持续按住误判为新的手动触发。
+- **自动模式**：在持续普通奔跑且 FastRun 输入条件仍满足时，耐力恢复到 50% 后允许自动重新进入 FastRun；手动重新触发仍然可用。
+- **跨模组状态隔离**：清理 Epic Fight、ParCool、WOM Spider Techniques 和 EPM 之间残留的 FastRun 速度与状态，避免耐力耗尽后重复触发或状态互相覆盖。
+
+### FastRun Stamina Exhaustion Handling
+
+- **Epic Fight stamina in hold mode**: after FastRun exits because stamina is exhausted, holding the FastRun input no longer causes repeated re-entry after recovering a single point. Automatic resume is allowed at 50% of maximum stamina.
+- **Toggle-mode input edge**: after exhaustion in toggle mode, the player remains in ordinary sprint and must release and press the FastRun key again. A held key is not mistaken for a new manual trigger.
+- **Automatic mode**: while ordinary sprinting continues and FastRun conditions remain valid, FastRun can resume automatically after stamina reaches 50% of maximum stamina; manual re-triggering remains available.
+- **Cross-mod state isolation**: stale FastRun speed and state data are cleared across Epic Fight, ParCool, WOM Spider Techniques, and EPM to prevent repeated activation or conflicting ownership after exhaustion.
 
 ### 技术与性能
 
@@ -141,7 +189,7 @@
 - 将原有斯安威斯坦重制为**迪纳拉斯安威斯坦4型**，并新增**千替“实境扭曲”斯安威斯坦5型**、**军用科技“游隼”斯安威斯坦**、**军用科技“远地点”斯安威斯坦**和**泽塔科技斯安威斯坦**；五种型号均拥有独立技能书、图标入口、持续时间、冷却、时间倍率和战斗属性。
 - 新增型号配置档案系统，将时间减速、影响范围、伤害倍率、伤害减免、冷却、击杀奖励和充能规则从通用客户端设置中分离，后续可继续扩展新的斯安威斯坦型号。
 - 新增**反应调幅**机制：激活时读取 Epic Fight 最大耐力，每点最大耐力增加 0.1 秒可用持续时间，不消耗耐力，并在技能书界面显示当前最大耐力及实际增加的持续时间。
-- 新增军用科技型号的**部分充能激活**：游隼和远地点可在仍有剩余持续时间时再次启动，技能结束后保留未使用时间；只有全部容量耗尽后才进入完整冷却，激活期间暂停恢复，且手动结束不会返还冷却。
+- 更新军用科技型号的**部分充能激活**：游隼和远地点可以使用当前已有的部分充能启动，最低需要 0.5 秒可用充能；激活期间暂停恢复，结束后立即从剩余充能继续恢复，恢复途中可以再次启动，主动结束不会获得额外冷却返还。
 - 新增按 `V` 再次触发以提前结束斯安威斯坦；支持返还的型号会按照剩余持续时间比例的 60% 折算冷却返还，军用科技游隼和远地点不使用该返还机制。
 - 新增型号专属战斗效果：千替5型提供普通伤害减免以及火焰、凋零伤害的强化减免；泽塔科技根据地面/空中状态动态切换时间倍率，空中攻击获得额外伤害并减少原版摔落伤害。
 - 新增击杀奖励：游隼击杀后恢复持续时间和最大生命值百分比；远地点与泽塔科技击杀后恢复持续时间和最大耐力百分比。持续时间恢复不会超过该次激活由基础时间与反应调幅共同确定的上限。
@@ -153,7 +201,7 @@
 - Reworked the original Sandevistan into the **Dinara Sandevistan Mk.4** and added the **Qiant “Warp Dancer” Sandevistan Mk.5**, **Militech “Falcon” Sandevistan**, **Militech “Apogee” Sandevistan**, and **Zetatech Sandevistan**. All five models have independent skill books, skill entries, durations, cooldowns, time scales, and combat attributes.
 - Added a profile-based model system that separates time dilation, radius, damage multipliers, damage reduction, cooldowns, kill rewards, and charge rules from general client configuration, allowing additional Sandevistan models to be added cleanly later.
 - Added **Reaction Tuning**: activation reads Epic Fight maximum stamina and grants 0.1 seconds of additional usable duration per maximum stamina point without consuming stamina. The skill-book interface displays the current maximum stamina and resulting duration bonus.
-- Added **partial-charge activation** for the Militech models: Falcon and Apogee can reactivate while usable duration remains, preserve unused duration after deactivation, and enter their full cooldown only after the entire capacity is consumed. Recharge pauses while active, and manual deactivation grants no cooldown refund.
+- Updated **partial-charge activation** for the Militech models: Falcon and Apogee can start with any available charge of at least 0.5 seconds, pause recharge while active, preserve remaining charge after deactivation, immediately resume recharge from that remaining charge, and reactivate during recharge using the amount recovered so far. Manual deactivation grants no extra cooldown refund.
 - Added a second press of `V` to end Sandevistan early. Eligible models convert 60% of the remaining-duration percentage into cooldown refund, while Militech Falcon and Apogee do not use this refund mechanic.
 - Added model-specific combat effects: Qiant Mk.5 reduces ordinary incoming damage and provides stronger protection against fire and wither damage; Zetatech dynamically switches time scale between grounded and airborne states, increases airborne attack damage, and reduces vanilla fall damage.
 - Added kill rewards: Falcon restores duration and a percentage of maximum health, while Apogee and Zetatech restore duration and a percentage of maximum stamina. Restored duration cannot exceed the activation limit determined by base duration plus Reaction Tuning.
@@ -232,7 +280,7 @@
 - 修复斯安威斯坦局部 Tick 减速同时延长实体受击无敌窗口的问题。`invulnerableTime`、`hurtTime` 和 `hurtDuration` 继续按正常世界 Tick 推进，保留实体动作与 AI 的时缓效果，同时恢复原版及模组攻击的正常连续命中节奏。
 - 为被时缓影响的其他玩家和实体统一提供局部 partialTick 渲染上下文，使位置、旋转和 Epic Fight 动画使用相同的局部时间插值，降低多人环境中低 Tick 速率造成的模型抽搐。
 - 新增 AsyncParticles GPU 粒子路径兼容。支持的 GPU 顶点布局会在写入粒子缓冲时应用斯安威斯坦局部插值，从而同时保留 AsyncParticles 的 GPU 加速与粒子平滑；布局不匹配时会安全停用该路径，不导致游戏崩溃。
-- 更新军用科技“游隼”与“远地点”的部分充能机制：技能关闭后立即从当前剩余能量继续自然恢复，恢复途中可随时按已有能量再次启动，激活期间暂停恢复。主动关闭仍不会获得普通型号的额外冷却返还。
+- 更新军用科技“游隼”与“远地点”的部分充能机制：技能关闭后立即从当前剩余能量继续自然恢复，恢复途中可随时使用已有能量再次启动，激活期间暂停恢复；最低需要 0.5 秒可用能量才能启动，主动关闭仍不会获得普通型号的额外冷却返还。
 - 完整充能时间仍为游隼 35 秒、远地点 30 秒；反应调幅后的实际容量会按照对应完整冷却周期恢复，旧版本保存的“满层标记加部分能量”状态会自动迁移为可继续恢复的新状态。
 
 #### English
@@ -246,8 +294,30 @@
 - Updated Militech Falcon and Apogee partial charge: after shutdown, recharge immediately resumes from the current remaining energy, and the skill can be reactivated at any point using the energy recovered so far. Recharge still pauses while active, and manual shutdown still grants no extra cooldown refund.
 - Full recharge remains 35 seconds for Falcon and 30 seconds for Apogee. Capacity added by Reaction Tuning recovers across the same full cooldown period, and legacy saved states using a full-stack marker plus partial energy migrate automatically to the new continuously recharging state.
 
+### FastRun 镜头速度特效与配置界面整理 / FastRun Camera Speed Effects And Configuration UI
+
+#### 中文
+
+- 新增本地 FastRun 镜头速度特效。FastRun 持续移动时会平滑增加额外真实 FOV，并叠加从屏幕中心向外扩张的径向拉伸和轻量边缘运动模糊；额外 FOV 在持续移动达到完整强度时使用配置基础值的 140%，退出 FastRun 或减速后按配置时间淡出，瞄准状态不会强制修改 FOV。
+  - 新增程序化白色径向速度线，不依赖视频或序列帧纹理。速度线使用三层不同密度、长度和移动速度的射线组合，并提供透明度、密度、基准速度、线段长度、中心圆形留空范围和外圈淡出位置等配置。
+- 新增随移动速度动态增强的 FastRun 视觉反馈。系统根据玩家当前移动速度属性和 ParCool FastRun 速度修正计算相对普通 FastRun 的有效速度；高速状态会增强边缘模糊、让模糊区域向屏幕中央扩张并提高速度线移动速度。起步跨步、击退和下落产生的瞬时位移不会错误触发最高强度，动态增强也不会额外增加 Shader 采样数。
+- FastRun 模糊、拉伸和速度线复用现有斯安威斯坦全屏 PostChain。两种效果同时存在时仍只执行一次共享后处理，并使用双方需要的较高模糊采样数，避免重复进行全屏纹理处理。
+- 修复带有速度 Buff 时刚进入 FastRun，速度线会先异常高速闪动、随后恢复正常的问题。速度线不再使用“绝对世界时间 × 当前动态速度”计算位置，改为在客户端按实际速度累计连续移动相位并使用 partialTick 插值，因此动态倍率淡入、运行中增加或移除速度效果时不会重新跳转历史相位；同时移除了原有世界时间周期归零造成的潜在跳变。
+- 重构 Alt+P 配置界面，加入可复用的折叠详细设置。FastRun 镜头速度特效、斯安威斯坦残影、绿色滤镜、边缘模糊和启动畸变现在分别拥有独立展开按钮；总开关始终保留在一级菜单并可单独操作，启动色差分离和启动白色闪光及其强度也继续显示在一级菜单。折叠后会重新计算可见行和滚动范围，所有展开/收起提示及新增参数说明均提供中英文本地化。
+
+#### English
+
+- Added a local FastRun camera-speed effect. Sustained FastRun movement smoothly adds real camera FOV together with center-out radial stretching and lightweight edge-motion blur. At full sustained movement, the extra FOV reaches 140% of the configured base value, fades out over the configured duration after slowing down or leaving FastRun, and does not force an FOV change while the player is scoping.
+- Added procedural white radial speed lines without relying on video or frame-sequence textures. The effect combines three ray layers with different densities, lengths, and travel speeds, with configurable opacity, density, base speed, segment length, circular center clearance, and outer-edge fade position.
+- Added movement-speed-driven FastRun visual scaling. Effective speed is calculated from the player's current movement-speed attribute and ParCool's configured FastRun modifier relative to normal FastRun. Higher sustained speed strengthens edge blur, expands the blur region toward the screen center, and accelerates the speed lines. Startup steps, knockback, and falling displacement do not incorrectly trigger maximum intensity, and dynamic scaling does not add extra Shader samples.
+- FastRun blur, stretching, and speed lines reuse the existing Sandevistan full-screen PostChain. When both effects are active, EPM still performs a single shared post-processing pass and uses the higher blur-sample requirement instead of processing the entire screen twice.
+- Fixed speed-buffed FastRun causing speed lines to flash at an abnormally high rate immediately after activation before returning to normal. Speed-line position no longer uses `absolute world time × current dynamic speed`; the client now accumulates continuous travel from the actual speed and interpolates it with partialTick. Dynamic fade-in and adding or removing speed effects during FastRun therefore no longer recalculate historical phase, and the previous periodic world-time wrap can no longer introduce phase jumps.
+- Reworked the Alt+P configuration screen with reusable collapsible detail groups. FastRun camera effects, Sandevistan afterimages, the green filter, edge blur, and activation distortion now have independent expand buttons. Their master toggles remain visible and independently usable at the top level, while activation chromatic aberration and the white flash plus their strength settings also remain top-level options. Collapsing a group recalculates visible rows and scroll limits, and all new expand/collapse hints and parameter descriptions are localized in Chinese and English.
+
 ## Version Info
 
 - Mod version: 4.0.0
 - Minecraft / Forge: 1.20.1 / 47.4.20
 - Main compatibility targets: Epic Fight, ParCool, EpicParCool, Weapons of Miracles, TaCZ, Gliders
+- Compared against: GitHub 3.8.0 baseline (`origin/test/parcool-wallrun-original-adapter`)
+- Release date: 2026-09-01

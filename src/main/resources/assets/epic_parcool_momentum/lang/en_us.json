@@ -15,6 +15,29 @@
   "epic_parcool_momentum.configuration.naturalSprinterStepDodgeFirstTapMaxTicks": "Step/Dodge first-tap max ticks",
   "epic_parcool_momentum.configuration.fastRunStartStepAnimation": "FastRun startup step animation",
   "epic_parcool_momentum.configuration.autoFastRunDash": "Auto FastRun dash",
+  "epic_parcool_momentum.configuration.fastRunCameraEffectEnabled": "FastRun camera speed effect",
+  "epic_parcool_momentum.configuration.fastRunCameraDetails.expand.tooltip": "Expands the detailed FastRun camera speed-effect settings. The master toggle and current parameter values are not changed.",
+  "epic_parcool_momentum.configuration.fastRunCameraDetails.collapse.tooltip": "Collapses the detailed FastRun camera speed-effect settings to reduce configuration-screen clutter.",
+  "epic_parcool_momentum.configuration.fastRunCameraFovBoostDegrees": "FastRun extra FOV degrees",
+  "epic_parcool_momentum.configuration.fastRunCameraRadialStretchStrength": "FastRun center-out radial stretch",
+  "epic_parcool_momentum.configuration.fastRunSpeedLinesEnabled": "FastRun procedural speed lines",
+  "epic_parcool_momentum.configuration.fastRunSpeedLineIntensity": "FastRun speed-line opacity",
+  "epic_parcool_momentum.configuration.fastRunSpeedLineDensity": "FastRun speed-line density",
+  "epic_parcool_momentum.configuration.fastRunSpeedLineSpeed": "FastRun speed-line travel speed",
+  "epic_parcool_momentum.configuration.fastRunSpeedLineLength": "FastRun speed-line length",
+  "epic_parcool_momentum.configuration.fastRunSpeedLineCenterClearRadius": "FastRun speed-line center clearance",
+  "epic_parcool_momentum.configuration.fastRunSpeedLineOuterFadeStart": "FastRun speed-line outer fade start",
+  "epic_parcool_momentum.configuration.fastRunDynamicEffectFullSpeedMultiplier": "FastRun dynamic effect full-speed multiplier",
+  "epic_parcool_momentum.configuration.fastRunDynamicBlurStrengthMultiplier": "FastRun dynamic blur strength multiplier",
+  "epic_parcool_momentum.configuration.fastRunDynamicBlurInwardShift": "FastRun dynamic blur inward expansion",
+  "epic_parcool_momentum.configuration.fastRunDynamicSpeedLineSpeedMultiplier": "FastRun dynamic speed-line acceleration",
+  "epic_parcool_momentum.configuration.fastRunCameraBlurStrength": "FastRun edge-motion blur strength",
+  "epic_parcool_momentum.configuration.fastRunCameraBlurSamples": "FastRun edge-blur samples",
+  "epic_parcool_momentum.configuration.fastRunCameraEdgeStart": "FastRun edge-effect start",
+  "epic_parcool_momentum.configuration.fastRunCameraEdgeFull": "FastRun edge-effect full position",
+  "epic_parcool_momentum.configuration.fastRunCameraWarpStrength": "FastRun sustained edge-stretch strength",
+  "epic_parcool_momentum.configuration.fastRunCameraFadeInTicks": "FastRun camera-effect fade-in ticks",
+  "epic_parcool_momentum.configuration.fastRunCameraFadeOutTicks": "FastRun camera-effect fade-out ticks",
   "epic_parcool_momentum.configuration.movementAnimationSpeedCapMultiplier": "Movement animation speed-cap ratio",
   "epic_parcool_momentum.configuration.movementAnimationMaxPlaySpeed": "Movement animation maximum playback speed",
   "epic_parcool_momentum.configuration.taczBarehandSprintTypes": "TaCZ barehand sprint gun types",
@@ -113,6 +136,8 @@
   ,"skill.epic_parcool_momentum.sandevistan.reaction_book.stamina": "Based on maximum stamina: %s"
   ,"skill.epic_parcool_momentum.sandevistan.reaction_book.duration": "Duration increase: +%s seconds"
   ,"epic_parcool_momentum.configuration.sandevistanEnabled": "Enable Sandevistan"
+  ,"epic_parcool_momentum.configuration.sandevistanAfterimageDetails.expand.tooltip": "Expands the detailed Sandevistan afterimage settings, including local and remote limits, lifetime, spawn distance, and stationary-action afterimages."
+  ,"epic_parcool_momentum.configuration.sandevistanAfterimageDetails.collapse.tooltip": "Collapses the detailed Sandevistan afterimage settings without changing the master toggle or current values."
   ,"epic_parcool_momentum.configuration.sandevistanAfterimageMaxCount": "Sandevistan Local Afterimage Limit"
   ,"epic_parcool_momentum.configuration.sandevistanRemoteAfterimageMaxCount": "Sandevistan Remote Afterimage Limit"
   ,"epic_parcool_momentum.configuration.sandevistanAfterimageLifetimeTicks": "Sandevistan Afterimage Lifetime"
@@ -128,11 +153,17 @@
   ,"epic_parcool_momentum.configuration.sandevistanAfterimageMiddleColor": "Sandevistan Middle Afterimage Color"
   ,"epic_parcool_momentum.configuration.sandevistanAfterimageEndColor": "Sandevistan Fading Afterimage Color"
   ,"epic_parcool_momentum.configuration.sandevistanFilterEnabled": "Enable Sandevistan Green Filter"
+  ,"epic_parcool_momentum.configuration.sandevistanFilterDetails.expand.tooltip": "Expands the detailed Sandevistan green-filter settings, including filter strength and fade timing."
+  ,"epic_parcool_momentum.configuration.sandevistanFilterDetails.collapse.tooltip": "Collapses the detailed Sandevistan green-filter settings without changing the filter toggle or current values."
   ,"epic_parcool_momentum.configuration.sandevistanFilterIntensity": "Sandevistan Green Filter Intensity"
   ,"epic_parcool_momentum.configuration.sandevistanFilterFadeInTicks": "Sandevistan Filter Fade-In Ticks"
   ,"epic_parcool_momentum.configuration.sandevistanFilterFadeOutTicks": "Sandevistan Filter Fade-Out Ticks"
   ,"epic_parcool_momentum.configuration.sandevistanFilterColor": "Sandevistan Filter Color"
   ,"epic_parcool_momentum.configuration.sandevistanEdgeBlurEnabled": "Enable Sandevistan Edge Blur"
+  ,"epic_parcool_momentum.configuration.sandevistanEdgeBlurDetails.expand.tooltip": "Expands the detailed Sandevistan edge-blur settings, including overall intensity, trail length, sample count, and blur-region positions."
+  ,"epic_parcool_momentum.configuration.sandevistanEdgeBlurDetails.collapse.tooltip": "Collapses the detailed Sandevistan edge-blur settings without changing the blur toggle or current values."
+  ,"epic_parcool_momentum.configuration.sandevistanEdgeWarpDetails.expand.tooltip": "Expands the detailed Sandevistan activation-distortion settings, including stretch strength, duration, rise time, and affected-region positions."
+  ,"epic_parcool_momentum.configuration.sandevistanEdgeWarpDetails.collapse.tooltip": "Collapses the detailed Sandevistan activation-distortion settings without changing the distortion toggle or current values."
   ,"epic_parcool_momentum.configuration.sandevistanEdgeBlurEnabled.tooltip": "Applies a radial speed blur around the world view while Sandevistan is active. HUD elements, text, and the first-person hand remain sharp. Disabling this option stops the post-processing shader from running."
   ,"epic_parcool_momentum.configuration.sandevistanEdgeBlurIntensity": "Edge Blur Overall Intensity"
   ,"epic_parcool_momentum.configuration.sandevistanEdgeBlurIntensity.tooltip": "Controls the overall amount of edge blur. 0.0 makes it invisible and 1.0 uses the full effect. Adjust this when you want weaker blur without changing the area covered by it."
@@ -166,6 +197,27 @@
   ,"epic_parcool_momentum.configuration.naturalSprinterStepDodgeFirstTapMaxTicks.tooltip": "Maximum held ticks for the first tap to be eligible for double-tap Dodge."
   ,"epic_parcool_momentum.configuration.fastRunStartStepAnimation.tooltip": "true: allows one startup step when entering FastRun. false: entering FastRun never plays a startup step."
   ,"epic_parcool_momentum.configuration.autoFastRunDash.tooltip": "true: when FastRun is entered by a non-manual path, it can still auto-trigger one startup step. false: non-manual FastRun entry does not auto-trigger a startup step; only the manual FastRun key path can do it."
+  ,"epic_parcool_momentum.configuration.fastRunCameraEffectEnabled.tooltip": "Enables the complete local FastRun camera-speed effect: additional camera FOV, center-out radial stretching, sparse white procedural speed lines, edge stretching and light motion blur. Minecraft's normal speed-based FOV remains active, and EPM adds its value afterward. Disabling this option removes every FastRun camera effect."
+  ,"epic_parcool_momentum.configuration.fastRunCameraFovBoostDegrees.tooltip": "Sets the base additional camera FOV while FastRun is moving. At full movement intensity it reaches a sustained 140% of this value, so the default 10 degrees produces up to 14 degrees. The FOV uses a separately filtered sustained-movement speed: extreme startup-step impulses are limited before smoothing, while genuine movement slowdown still makes the FOV fall gradually. When FastRun ends, it fades out using the configured fade-out ticks. Fixed or scoped camera FOV states remain unchanged."
+  ,"epic_parcool_momentum.configuration.fastRunCameraRadialStretchStrength.tooltip": "Controls a center-preserving FOV-like texture stretch. The screen center remains stable, while displacement increases nonlinearly toward every border. The default is 0.08. It now follows only sustained FastRun movement intensity and no longer receives the startup pulse. This runs inside the existing shared post-processing pass and adds no extra texture samples."
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLinesEnabled.tooltip": "Enables sparse white radial speed lines generated directly by the existing FastRun Shader. No video decoder, frame sequence or additional full-screen pass is used. The lines follow the separately filtered sustained-movement intensity, so the startup-step impulse does not instantly maximize them."
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLineIntensity.tooltip": "Controls the final opacity of all FastRun speed-line layers. The default is 0.80. The value is multiplied by filtered FastRun movement intensity, so slowing down naturally makes the lines less visible and leaving FastRun uses the existing fade-out transition."
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLineDensity.tooltip": "Controls how many angular sectors receive a generated speed line. The default 0.38 produces a relatively sparse look similar to the reference video. Higher values fill more directions but can make the image busy and reduce target visibility."
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLineSpeed.tooltip": "Controls how quickly generated line segments travel from the protected screen center toward the border. The default is 5.00 and now represents the fastest procedural layer. The other two layers use 52% and 76% of this value, preserving unsynchronized motion without exceeding the configured speed."
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLineLength.tooltip": "Controls the base radial length of generated speed-line segments. The reference contains many rays extending from the central clear area almost to the border, so the default is 0.46. Individual lines still vary, while the three layers generate long bright lines, medium lines and faint short lines."
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLineCenterClearRadius.tooltip": "Keeps an aspect-corrected circular area around the crosshair free of speed lines. The default is 0.68 followed by a soft transition, moving the first visible rays farther toward the screen border. The clear area remains circular at widescreen resolutions instead of becoming rectangular."
+  ,"epic_parcool_momentum.configuration.fastRunSpeedLineOuterFadeStart.tooltip": "Sets where speed lines begin fading as they approach the screen border. The default 0.98 allows lines to nearly reach the edge like the reference footage. Lower values create a softer outer boundary."
+  ,"epic_parcool_momentum.configuration.fastRunDynamicEffectFullSpeedMultiplier.tooltip": "Sets the effective movement-speed multiplier where FastRun dynamic effects reach maximum strength, relative to normal FastRun. The default 2.00 means the extra blur and speed-line acceleration reach their maximum at approximately twice the normal FastRun movement speed. The calculation uses the movement-speed attribute and ParCool's configured FastRun modifier, so startup dashes, knockback and falling do not create false spikes."
+  ,"epic_parcool_momentum.configuration.fastRunDynamicBlurStrengthMultiplier.tooltip": "Sets the maximum multiplier applied to FastRun radial motion-blur strength as movement speed rises. The default 2.00 increases the configured blur strength from 0.03 to at most 0.06. Blur sample count is not increased, so this does not add texture samples."
+  ,"epic_parcool_momentum.configuration.fastRunDynamicBlurInwardShift.tooltip": "Controls how far the FastRun blur region expands inward toward the screen center at maximum dynamic speed. The default 0.16 changes the default blur transition from 0.42-0.90 to approximately 0.26-0.74. A higher value affects more of the central image."
+  ,"epic_parcool_momentum.configuration.fastRunDynamicSpeedLineSpeedMultiplier.tooltip": "Sets the maximum multiplier applied to procedural speed-line travel speed. The normal FastRun fastest layer remains the configured 5.00. With the default multiplier 1.25, sufficiently high sustained speed increases the fastest layer smoothly up to 6.25; slower layers remain proportionally below it."
+  ,"epic_parcool_momentum.configuration.fastRunCameraBlurStrength.tooltip": "Controls the radial texture-sampling distance at the screen edge during FastRun. Higher values create longer edge trails. The default 0.03 keeps the image readable because the stronger speed feedback now comes from FOV and radial stretching."
+  ,"epic_parcool_momentum.configuration.fastRunCameraBlurSamples.tooltip": "Controls the number of blur samples used for the FastRun screen edge. The default is 6. Higher values produce smoother trails but add full-screen shader texture reads. When FastRun and Sandevistan overlap, only one shared post-processing pass runs and uses the higher sample requirement."
+  ,"epic_parcool_momentum.configuration.fastRunCameraEdgeStart.tooltip": "Sets where the effect begins when moving outward from the screen center, using a rectangular screen radius where 0 is near the center and 1 is near the edge. The default 0.42 lets the speed effect cover a wider peripheral area; lower values cover more of the screen."
+  ,"epic_parcool_momentum.configuration.fastRunCameraEdgeFull.tooltip": "Sets where the FastRun stretch and blur reach full strength near the screen edge. This should be greater than the start position. The default 0.90 gives the outer screen a stronger sense of motion."
+  ,"epic_parcool_momentum.configuration.fastRunCameraWarpStrength.tooltip": "Controls sustained outward screen-edge stretching while FastRun is moving. It does not change camera FOV or actual player speed. Excessive values can create strong image distortion, so a subtle value is recommended."
+  ,"epic_parcool_momentum.configuration.fastRunCameraFadeInTicks.tooltip": "Client ticks used for the edge effect to reach its target strength after FastRun begins and movement speed rises. The default is 2 ticks for an immediate acceleration response; higher values transition more gently."
+  ,"epic_parcool_momentum.configuration.fastRunCameraFadeOutTicks.tooltip": "Client ticks used for the edge effect to disappear after leaving FastRun, hitting an obstacle, or losing horizontal speed. The default is 6 ticks to retain momentum without leaving a long visual tail."
   ,"epic_parcool_momentum.configuration.movementAnimationSpeedCapMultiplier.tooltip": "Player speed, relative to vanilla sprint, required for Epic Fight MovementAnimation to reach the extended maximum playback speed. 1.6 means the animation reaches its maximum at 160% of vanilla sprint speed."
   ,"epic_parcool_momentum.configuration.movementAnimationMaxPlaySpeed.tooltip": "Maximum playback multiplier for player Epic Fight MovementAnimation above vanilla sprint speed. The default 1.856 is 1.16 multiplied by 1.6."
   ,"epic_parcool_momentum.configuration.catLeapPrimesPhantomAscent.tooltip": "true: pressing jump after CatLeap can trigger Epic Fight Phantom Ascent."
@@ -233,11 +285,12 @@
   ,"epic_parcool_momentum.configuration.sandevistanActivationFlashStrength": "Activation White Flash Strength"
   ,"epic_parcool_momentum.configuration.sandevistanActivationFlashStrength.tooltip": "Controls the maximum amount of white exposure mixed into the screen. The default is 0.72 for a strong reference-like flash; lower values preserve more scene detail, while 1.0 approaches pure white."
   ,"epic_parcool_momentum.configuration.debugSandevistanPerformance": "Debug Sandevistan Frame Hitches"
-  ,"epic_parcool_momentum.configuration.debugSandevistanPerformance.tooltip": "Disabled by default. When enabled, logs only frames exceeding the configured threshold, including rendered afterimage count, afterimage CPU time, post-process time, green-filter time, and current sampling settings. Output is limited to once every 0.5 seconds; disable it after testing."
+  ,"epic_parcool_momentum.configuration.debugSandevistanPerformance.tooltip": "Disabled by default. For frames exceeding the threshold, logs afterimage counts and CPU timings for afterimages, mask preparation, player masks, afterimage masks, and post-processing. Supported GPUs also provide asynchronous timings for afterimages, masks, and post-processing. framesAgo identifies the age of each GPU sample; n/a means unavailable, not zero cost. Timing never waits for the GPU. Logs are limited to once every 0.5 seconds; disable after testing."
   ,"epic_parcool_momentum.configuration.debugSandevistanPerformanceThresholdMs": "Sandevistan Hitch Log Threshold (ms)"
   ,"epic_parcool_momentum.configuration.debugSandevistanPerformanceThresholdMs.tooltip": "Frame time in milliseconds required to emit a Sandevistan performance diagnostic entry. The default is 33 ms, roughly below 30 FPS. Lower values capture smaller fluctuations; higher values record only severe hitches."
   ,"epicfight.skill_category.parkour": "Parkour Skill"
   ,"skill.epicfight.parkour.category": "Parkour Skill"
   ,"epicfight.skill_slot.parkour": "Parkour Skill"
   ,"key.epic_parcool_momentum.sandevistan": "Activate Sandevistan"
+  ,"epic_parcool_momentum.configuration.resetDefaults": "Reset to Defaults"
 }

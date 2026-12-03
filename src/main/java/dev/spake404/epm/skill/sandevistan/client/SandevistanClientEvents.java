@@ -1,6 +1,7 @@
 package dev.spake404.epm.skill.sandevistan.client;
 
 import dev.spake404.epm.EPM;
+import dev.spake404.epm.naturalsprinter.FastRunCameraEffect;
 import dev.spake404.epm.skill.EpmSkillSlots;
 import dev.spake404.epm.skill.sandevistan.SandevistanStateView;
 import dev.spake404.epm.skill.sandevistan.client.blur.SandevistanEdgeBlurRenderer;
@@ -35,6 +36,7 @@ public final class SandevistanClientEvents {
 		SandevistanHudCombatState.tick();
 		SandevistanFilterRenderer.tick();
 		SandevistanMaskRenderer.tick();
+		FastRunCameraEffect.tick();
 		SandevistanEdgeBlurRenderer.tick();
 		while (SandevistanKeyMappings.ACTIVATE.consumeClick()) {
 			Minecraft minecraft = Minecraft.getInstance();
@@ -63,11 +65,11 @@ public final class SandevistanClientEvents {
 
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public static void renderSandevistanFilter(RenderGuiEvent.Pre event) {
-		long startedNanos = System.nanoTime();
+		long startedNanos = SandevistanPerformanceDiagnostics.startTimer();
 		try {
 			SandevistanFilterRenderer.renderFilter(event);
 		} finally {
-			SandevistanPerformanceDiagnostics.recordFilter(System.nanoTime() - startedNanos);
+			SandevistanPerformanceDiagnostics.recordFilter(SandevistanPerformanceDiagnostics.elapsed(startedNanos));
 			SandevistanPerformanceDiagnostics.finishFrame();
 		}
 	}

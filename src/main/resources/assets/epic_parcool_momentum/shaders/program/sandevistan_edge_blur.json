@@ -43,6 +43,78 @@
       "values": [0.8]
     },
     {
+      "name": "fastRunIntensity",
+      "type": "float",
+      "count": 1,
+      "values": [0.0]
+    },
+    {
+      "name": "fastRunBlurStrength",
+      "type": "float",
+      "count": 1,
+      "values": [0.03]
+    },
+    {
+      "name": "fastRunEdgeStart",
+      "type": "float",
+      "count": 1,
+      "values": [0.42]
+    },
+    {
+      "name": "fastRunEdgeFull",
+      "type": "float",
+      "count": 1,
+      "values": [0.90]
+    },
+    {
+      "name": "fastRunWarpAmount",
+      "type": "float",
+      "count": 1,
+      "values": [0.0]
+    },
+    {
+      "name": "fastRunRadialStretch",
+      "type": "float",
+      "count": 1,
+      "values": [0.0]
+    },
+    {
+      "name": "fastRunSpeedLineIntensity",
+      "type": "float",
+      "count": 1,
+      "values": [0.0]
+    },
+    {
+      "name": "fastRunSpeedLineDensity",
+      "type": "float",
+      "count": 1,
+      "values": [0.38]
+    },
+    {
+      "name": "fastRunSpeedLineLength",
+      "type": "float",
+      "count": 1,
+      "values": [0.46]
+    },
+    {
+      "name": "fastRunSpeedLineCenterClearRadius",
+      "type": "float",
+      "count": 1,
+      "values": [0.68]
+    },
+    {
+      "name": "fastRunSpeedLineOuterFadeStart",
+      "type": "float",
+      "count": 1,
+      "values": [0.98]
+    },
+    {
+      "name": "fastRunSpeedLineTravel",
+      "type": "float",
+      "count": 1,
+      "values": [0.0]
+    },
+    {
       "name": "warpPulse",
       "type": "float",
       "count": 1,

@@ -6,6 +6,7 @@ import dev.spake404.epm.debug.RotationTraceDebug;
 import dev.spake404.epm.demolition.DemolitionLeapCatJumpHandler;
 import dev.spake404.epm.EPM;
 import dev.spake404.epm.EPMClientHooks;
+import dev.spake404.epm.naturalsprinter.FastRunCameraEffect;
 import dev.spake404.epm.vault.VaultCameraAnimationSmoother;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.MovementInputUpdateEvent;
@@ -57,6 +58,11 @@ public final class EPMClientEvents {
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void logCameraEventEnd(ViewportEvent.ComputeCameraAngles event) {
 		CameraEventDebug.logEnd(event);
+	}
+
+	@SubscribeEvent(priority = EventPriority.LOWEST)
+	public static void applyFastRunFov(ViewportEvent.ComputeFov event) {
+		FastRunCameraEffect.applyFov(event);
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGHEST)

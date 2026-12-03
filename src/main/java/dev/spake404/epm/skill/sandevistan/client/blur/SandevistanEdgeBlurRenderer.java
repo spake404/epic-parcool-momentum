@@ -4,8 +4,10 @@ import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import dev.spake404.epm.EPM;
 import dev.spake404.epm.config.EPMConfig;
+import dev.spake404.epm.naturalsprinter.FastRunCameraEffect;
 import dev.spake404.epm.skill.sandevistan.SandevistanStateView;
 import dev.spake404.epm.skill.sandevistan.client.SandevistanPerformanceDiagnostics;
+import dev.spake404.epm.skill.sandevistan.client.SandevistanGpuTimers;
 import dev.spake404.epm.skill.sandevistan.client.filter.SandevistanFilterRenderer;
 import dev.spake404.epm.skill.sandevistan.client.filter.SandevistanMaskRenderer;
 import dev.spake404.epm.skill.sandevistan.mixin.SandevistanPostChainAccessor;
@@ -27,6 +29,7 @@ public final class SandevistanEdgeBlurRenderer {
 	private static final ResourceManagerReloadListener RELOAD_LISTENER = resourceManager -> reloadRequested = true;
 	private static PostChain chain;
 	private static boolean initializationFailed;
+	private static boolean postChainAccessorUnavailable;
 	private static volatile boolean reloadRequested;
 	private static int renderWidth = -1;
 	private static int renderHeight = -1;
@@ -40,6 +43,8 @@ public final class SandevistanEdgeBlurRenderer {
 	private static int warpElapsedTicks;
 	private static float previousWarpPulse;
 	private static float warpPulse;
+	private static double previousSpeedLineTravel;
+	private static double speedLineTravel;
 
 	private SandevistanEdgeBlurRenderer() {
 	}
@@ -75,6 +80,7 @@ public final class SandevistanEdgeBlurRenderer {
 			warpPulse = 0.0F;
 		}
 		wasSandevistanActive = sandevistanActive;
+		updateSpeedLineTravel(minecraft);
 	}
 
 	public static void render(RenderLevelStageEvent event) {
@@ -85,8 +91,17 @@ public final class SandevistanEdgeBlurRenderer {
 		float activation = Mth.lerp(event.getPartialTick(), previousIntensity, intensity)
 				* EPMConfig.sandevistanEdgeBlurIntensity();
 		float warpActivation = Mth.lerp(event.getPartialTick(), previousWarpPulse, warpPulse);
+		float fastRunIntensity = FastRunCameraEffect.intensity(event.getPartialTick());
+		float fastRunSpeedBoost = FastRunCameraEffect.speedBoost(event.getPartialTick());
+		float fastRunSpeedLineIntensity = EPMConfig.fastRunSpeedLinesEnabled()
+				? FastRunCameraEffect.fovIntensity(event.getPartialTick()) * EPMConfig.fastRunSpeedLineIntensity()
+				: 0.0F;
 		float filterStrength = SandevistanFilterRenderer.colorGradeStrength(event.getPartialTick());
-		if (activation <= 1.0E-3F && warpActivation <= 1.0E-3F && filterStrength <= 1.0E-3F) {
+		if (activation <= 1.0E-3F
+				&& warpActivation <= 1.0E-3F
+				&& fastRunIntensity <= 1.0E-3F
+				&& fastRunSpeedLineIntensity <= 1.0E-3F
+				&& filterStrength <= 1.0E-3F) {
 			return;
 		}
 
@@ -105,14 +120,53 @@ public final class SandevistanEdgeBlurRenderer {
 		float blurFull = Math.max(blurStart + 1.0E-3F, EPMConfig.sandevistanEdgeBlurFull());
 		float warpStart = EPMConfig.sandevistanEdgeWarpStart();
 		float warpFull = Math.max(warpStart + 1.0E-3F, EPMConfig.sandevistanEdgeWarpFull());
+		float fastRunBlurMultiplier = Mth.lerp(
+				fastRunSpeedBoost,
+				1.0F,
+				EPMConfig.fastRunDynamicBlurStrengthMultiplier());
+		float fastRunBlurInwardShift = EPMConfig.fastRunDynamicBlurInwardShift() * fastRunSpeedBoost;
+		float fastRunEdgeStart = Mth.clamp(
+				EPMConfig.fastRunCameraEdgeStart() - fastRunBlurInwardShift,
+				0.0F,
+				0.99F);
+		float fastRunEdgeFull = Math.max(
+				fastRunEdgeStart + 1.0E-3F,
+				EPMConfig.fastRunCameraEdgeFull() - fastRunBlurInwardShift);
 		effect.safeGetUniform("center").set(0.5F, 0.5F);
 		effect.safeGetUniform("intensity").set(activation);
 		effect.safeGetUniform("strength").set(EPMConfig.sandevistanEdgeBlurStrength());
 		effect.safeGetUniform("blurStart").set(blurStart);
 		effect.safeGetUniform("blurFull").set(Mth.clamp(blurFull, 0.0F, 1.0F));
-		effect.safeGetUniform("samples").set(activation > 1.0E-3F
-				? EPMConfig.sandevistanEdgeBlurSamples()
-				: 0);
+		effect.safeGetUniform("fastRunIntensity").set(fastRunIntensity);
+		effect.safeGetUniform("fastRunBlurStrength").set(
+				EPMConfig.fastRunCameraBlurStrength() * fastRunBlurMultiplier);
+		effect.safeGetUniform("fastRunEdgeStart").set(fastRunEdgeStart);
+		effect.safeGetUniform("fastRunEdgeFull").set(Mth.clamp(fastRunEdgeFull, 0.0F, 1.0F));
+		effect.safeGetUniform("fastRunWarpAmount").set(Mth.clamp(
+				fastRunIntensity * EPMConfig.fastRunCameraWarpStrength(),
+				0.0F,
+				0.95F));
+		effect.safeGetUniform("fastRunRadialStretch").set(Mth.clamp(
+				EPMConfig.fastRunCameraRadialStretchStrength() * fastRunIntensity,
+				0.0F,
+				0.95F));
+		effect.safeGetUniform("fastRunSpeedLineIntensity").set(Mth.clamp(fastRunSpeedLineIntensity, 0.0F, 1.0F));
+		effect.safeGetUniform("fastRunSpeedLineDensity").set(EPMConfig.fastRunSpeedLineDensity());
+		effect.safeGetUniform("fastRunSpeedLineLength").set(EPMConfig.fastRunSpeedLineLength());
+		effect.safeGetUniform("fastRunSpeedLineCenterClearRadius").set(
+				EPMConfig.fastRunSpeedLineCenterClearRadius());
+		effect.safeGetUniform("fastRunSpeedLineOuterFadeStart").set(
+				EPMConfig.fastRunSpeedLineOuterFadeStart());
+		float renderedSpeedLineTravel = (float)Mth.lerp(
+				event.getPartialTick(),
+				previousSpeedLineTravel,
+				speedLineTravel);
+		effect.safeGetUniform("fastRunSpeedLineTravel").set(renderedSpeedLineTravel);
+		int blurSamples = activation > 1.0E-3F ? EPMConfig.sandevistanEdgeBlurSamples() : 0;
+		if (fastRunIntensity > 1.0E-3F) {
+			blurSamples = Math.max(blurSamples, EPMConfig.fastRunCameraBlurSamples());
+		}
+		effect.safeGetUniform("samples").set(blurSamples);
 		effect.safeGetUniform("warpPulse").set(warpActivation);
 		effect.safeGetUniform("warpStrength").set(EPMConfig.sandevistanEdgeWarpStrength());
 		effect.safeGetUniform("warpStart").set(warpStart);
@@ -134,10 +188,42 @@ public final class SandevistanEdgeBlurRenderer {
 				(filterColor & 0xFF) / 255.0F);
 		effect.safeGetUniform("filterDarkness").set(SandevistanFilterRenderer.maximumDarkness());
 		effect.safeGetUniform("filterDebug").set(SandevistanFilterRenderer.debugGreenScreen() ? 1.0F : 0.0F);
-		long startedNanos = System.nanoTime();
-		chain.process(event.getPartialTick());
-		SandevistanPerformanceDiagnostics.recordPostProcess(System.nanoTime() - startedNanos);
-		mainTarget.bindWrite(true);
+		long startedNanos = SandevistanPerformanceDiagnostics.startTimer();
+		int gpuSample = SandevistanGpuTimers.begin(SandevistanGpuTimers.Stage.POST_PROCESS);
+		try {
+			chain.process(event.getPartialTick());
+		} finally {
+			SandevistanGpuTimers.end(SandevistanGpuTimers.Stage.POST_PROCESS, gpuSample);
+			SandevistanPerformanceDiagnostics.recordPostProcess(SandevistanPerformanceDiagnostics.elapsed(startedNanos));
+			mainTarget.bindWrite(true);
+		}
+	}
+
+	private static void updateSpeedLineTravel(Minecraft minecraft) {
+		if (minecraft.level == null || minecraft.player == null || !EPMConfig.fastRunSpeedLinesEnabled()) {
+			previousSpeedLineTravel = 0.0D;
+			speedLineTravel = 0.0D;
+			return;
+		}
+
+		float previousVisibility = FastRunCameraEffect.fovIntensity(0.0F);
+		float currentVisibility = FastRunCameraEffect.fovIntensity(1.0F);
+		if (previousVisibility <= 1.0E-3F && currentVisibility <= 1.0E-3F) {
+			previousSpeedLineTravel = 0.0D;
+			speedLineTravel = 0.0D;
+			return;
+		}
+
+		previousSpeedLineTravel = speedLineTravel;
+		if (currentVisibility <= 1.0E-3F) {
+			return;
+		}
+
+		float speedMultiplier = Mth.lerp(
+				FastRunCameraEffect.speedBoost(1.0F),
+				1.0F,
+				EPMConfig.fastRunDynamicSpeedLineSpeedMultiplier());
+		speedLineTravel += EPMConfig.fastRunSpeedLineSpeed() * speedMultiplier / 20.0D;
 	}
 
 	public static float activationFlashStrength(float partialTick) {
@@ -171,6 +257,9 @@ public final class SandevistanEdgeBlurRenderer {
 	}
 
 	private static boolean ensureChain(Minecraft minecraft) {
+		if (postChainAccessorUnavailable) {
+			return false;
+		}
 		if (reloadRequested) {
 			releaseChain();
 			reloadRequested = false;
@@ -225,8 +314,19 @@ public final class SandevistanEdgeBlurRenderer {
 	}
 
 	private static EffectInstance firstEffect() {
-		List<PostPass> passes = ((SandevistanPostChainAccessor) (Object) chain).epm$getPasses();
-		return passes.isEmpty() ? null : passes.get(0).getEffect();
+		try {
+			List<PostPass> passes = ((SandevistanPostChainAccessor) (Object) chain).epm$getPasses();
+			return passes == null || passes.isEmpty() ? null : passes.get(0).getEffect();
+		} catch (ClassCastException | LinkageError exception) {
+			postChainAccessorUnavailable = true;
+			initializationFailed = true;
+			releaseChain();
+			EPM.LOGGER.error(
+					"Disabling Sandevistan and FastRun post-processing because the PostChain Mixin accessor is unavailable. "
+							+ "Rebuild and install the complete reobfuscated EPM JAR with its refmap.",
+					exception);
+			return null;
+		}
 	}
 
 	private static void releaseChain() {

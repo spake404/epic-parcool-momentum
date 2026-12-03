@@ -7,6 +7,8 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.property.AnimationEvent;
 import yesman.epicfight.api.animation.property.AnimationParameters;
@@ -174,9 +176,10 @@ public final class EpmAnimations {
 	}
 
 	private static <T extends StaticAnimation> T addCrawlEndEvent(T animation) {
-		return animation.addEvents(
-				StaticAnimationProperty.ON_END_EVENTS,
-				AnimationEvent.SimpleEvent.create(CrawlAnimationHandler::onAnimationEnd, AnimationEvent.Side.CLIENT));
+		if (FMLEnvironment.dist == Dist.CLIENT) {
+			return CrawlAnimationHandler.addEndEvent(animation);
+		}
+		return animation;
 	}
 
 	private static void playPhantomAscentStartEffects(
